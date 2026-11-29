@@ -5,8 +5,8 @@
 // Please pull this list from, and only from https://publicsuffix.org/list/public_suffix_list.dat,
 // rather than any other VCS sites. Pulling from any other URL is not guaranteed to be supported.
 
-// VERSION: 2026-11-27_12-48-40_UTC
-// COMMIT: 73edc270543c9a079e6a21f310adc5744ee7c20d
+// VERSION: 2026-11-28_17-46-47_UTC
+// COMMIT: 5138c39538e3a32be452e7b3cb0fe68d2ce3e40a
 
 // Instructions on pulling and using this list can be found at https://publicsuffix.org/list/.
 
@@ -13860,6 +13860,10 @@ xyz.ci
 // Submitted by Cadence <contact@freemyip.com>
 freemyip.com
 
+// Fresha : https://www.fresha.com
+// Submitted by Fresha Security <security@fresha.com>
+freshasite.com
+
 // Frusky MEDIA&PR : https://www.frusky.de
 // Submitted by Victor Pupynin <hallo@frusky.de>
 *.frusky.de
@@ -15846,6 +15850,11 @@ rocky.page
 rub.de
 ruhr-uni-bochum.de
 io.noc.ruhr-uni-bochum.de
+
+// Runable : https://runable.com/
+// Submitted by Omkar <support@runable.com>
+runable.site
+runable.tech
 
 // Rusnames Limited : http://rusnames.ru/
 // Submitted by Sergey Zotov <admin@rusnames.ru>
