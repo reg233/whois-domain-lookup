@@ -31,9 +31,12 @@
   </tr>
 </table>
 
-[在线体验 1](https://whois.233333.best)
+| 演示 | 网络 |
+| :-- | :-- |
+| [演示 1](https://whois.233333.best) | 仅限 IPv4 |
+| [演示 2](https://whois1.233333.best) | IPv4 + IPv6 |
 
-[在线体验 2](https://whois1.233333.best)
+演示 2 支持 IPv6，仅限 IPv6 的 WHOIS 服务器（如 af、cx、gs）可正常查询。
 
 ## 特性
 

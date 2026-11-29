@@ -31,9 +31,12 @@ A simple WHOIS domain lookup website with strong TLD compatibility.
   </tr>
 </table>
 
-[Live Demo 1](https://whois.233333.best)
+| Demo | Network |
+| :-- | :-- |
+| [Demo 1](https://whois.233333.best) | IPv4 only |
+| [Demo 2](https://whois1.233333.best) | IPv4 + IPv6 |
 
-[Live Demo 2](https://whois1.233333.best)
+Demo 2 supports IPv6, so IPv6-only WHOIS servers (e.g. af, cx, gs) work there.
 
 ## Features
 
