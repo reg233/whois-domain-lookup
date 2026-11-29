@@ -226,7 +226,7 @@ class Parser
     "has been reserved",
     // aa.af, xxx.as, bf.bf, fuck.bj, bw.bw, email.cm, cv.cv, fuck.cx, do.do, 233.ec, xxx.gn, gy.gy
     // fuck.hn, fuck.ht, 233.ke, fuck.ki, ac.kn, 233.ly, a.ma, mg.mg, xxx.mr, xxx.ms, fuck.nf
-    // 233.ng, pe.pe, xxx.rw, fuck.sb, a.sl, a.so, ss.ss, xxx.tc, fuck.tl
+    // 233.ng, pe.pe, xxx.rw, fuck.sb, a.sl, a.so, ss.ss, xxx.tc, fuck.tl, a.vi
     "prohibited string",
     // gov.bd
     "reserved word",
@@ -291,7 +291,7 @@ class Parser
     "not found",
     // ad, af, as, bw, by, ci, cm, co, cv, cx, ec, et, fj, fm, fo, gd, gl, gn, gs, gy, hn, ht, id
     // ke, ki, kn, la, lb, ly, ma, mg, ml, mm, mr, ms, mz, nf, ng, pg, pw, rw, sb, sd, so, ss, td
-    // tl, vg, ws, zm
+    // tl, vg, vi, ws, zm
     "not exist",
     // ae, il, mc, om, qa, tv, us, vu
     "no data",
@@ -357,7 +357,7 @@ class Parser
     // kr, kw, ky, kz, la, lb, lc, lk, ly, ma, me, mg, ml, mm, mn, mo, mq, mr, ms, mu, mx, my, mz
     // nf, ng, ni, nl, no, np, nr, nz, om, pa, pe, pg, pr, ps, pw, qa, ro, rs, rw, sa, sb, sc, sd
     // se, sg, sh, sl, sm, so, ss, st, sx, sy, tc, td, th, tl, tn, to, tt, tv, ug, us, uz, vc, vg
-    // vn, vu, ws, ye, za, zm
+    // vi, vn, vu, ws, ye, za, zm
     "domain name",
     // ar, at, ax, be, br, cr, cz, de, dk, eu, fi, fr, gg, gr, hu, il, ir, is, it, je, ls, lt, lv
     // mc, mk, mw, nc, nu, pk, pm, pt, re, ru, si, sk, sr, su, tf, tg, tm, tz, ua, ve, wf, yt
@@ -443,8 +443,8 @@ class Parser
     // gh, gi, gl, gm, gn, gs, gy, hm, hn, hr, ht, hu, id, ie, in, io, iq, je, jo, ke, ki, kn, kw
     // ky, la, lb, lc, ls, lt, ly, ma, mc, md, me, mg, mk, ml, mm, mn, mr, ms, mu, mw, mx, my, mz
     // nc, nf, ng, nu, nz, om, pg, pm, pr, ps, pw, qa, re, ro, rs, ru, rw, sb, sc, sd, se, sg, sh
-    // si, sn, so, ss, st, su, sx, td, tf, tg, th, tl, tn, to, tv, tz, us, uz, vc, ve, vg, vn, vu
-    // wf, ws, ye, yt, za, zm
+    // si, sn, so, ss, st, su, sx, td, tf, tg, th, tl, tn, to, tv, tz, us, uz, vc, ve, vg, vi, vn
+    // vu, wf, ws, ye, yt, za, zm
     "registrar",
     // ae, au, cl, hk, il
     "registrar name",
@@ -564,7 +564,7 @@ class Parser
     // co, cv, cx, dm, do, dz, ec, et, fj, fm, fo, gd, ge, gh, gi, gl, gm, gn, gr, gs, gy, hn, hr
     // ht, id, ie, in, io, iq, jo, ke, ki, kn, kw, ky, la, lb, lc, ly, ma, me, mg, ml, mm, mn, mr
     // ms, mu, my, mz, nf, ng, nl, nz, pa, pg, pk, pr, ps, pt, pw, rw, sb, sc, sd, sg, sh, sl, so
-    // sr, ss, sx, sy, tc, td, tl, tn, to, tv, us, uz, vc, vg, vn, vu, ws, ye, za, zm
+    // sr, ss, sx, sy, tc, td, tl, tn, to, tv, us, uz, vc, vg, vi, vn, vu, ws, ye, za, zm
     "creation date",
     // am, ar, be, cr, cz, dk, ee, hu, ls, lt, mk, mw, tz, ve
     "registered",
@@ -626,7 +626,7 @@ class Parser
     // ec, et, fj, fm, fo, gd, ge, gh, gi, gl, gn, gs, gy, hn, ht, id, ie, in, io, iq, ke, ki, kn
     // kw, ky, la, lb, lc, lk, ly, ma, me, mg, ml, mm, mn, mr, ms, mu, my, mz, nf, ng, ni, pa, pg
     // pr, ps, pw, rw, sb, sc, sd, sg, sh, sl, so, sr, ss, sx, sy, tc, td, tl, to, tv, us, vc, vg
-    // vn, vu, ye, za, zm
+    // vi, vn, vu, ye, za, zm
     "registry expiry date",
     // am, ax, br, dk, fi, is, lt, nu, se, ua
     "expires",
@@ -688,7 +688,7 @@ class Parser
     // do, ec, et, fj, fm, fo, gd, gh, gi, gl, gn, gs, gy, hn, hr, ht, id, ie, in, io, iq, jo, ke
     // ki, kn, kw, ky, la, lb, lc, ly, ma, me, mg, ml, mm, mn, mr, ms, mu, my, mz, nf, ng, nl, nz
     // pa, pg, pr, ps, pw, rw, sb, sc, sd, sg, sh, so, ss, sx, sy, td, th, tl, to, tv, us, uz, vc
-    // vg, vu, ws, ye, za, zm
+    // vg, vi, vu, ws, ye, za, zm
     "updated date",
     // am, au, kz, pl
     "last modified",
@@ -859,7 +859,7 @@ class Parser
     // cx, dm, do, ec, et, fj, fm, fo, gd, ge, gg, gh, gi, gl, gn, gs, gt, gy, hk, hn, ht, id, ie
     // in, io, iq, je, jo, ke, ki, kn, kr, kw, ky, la, lb, lc, ly, ma, me, mg, ml, mm, mn, mr, ms
     // mu, my, mz, nf, ng, nz, pa, pe, pg, pr, ps, pt, pw, qa, ro, rs, rw, sb, sc, sd, sg, sh, sk
-    // so, ss, sx, sy, tc, td, tl, tn, to, tr, tv, tw, us, vc, vg, vn, vu, ws, ye, za, zm
+    // so, ss, sx, sy, tc, td, tl, tn, to, tr, tv, tw, us, vc, vg, vi, vn, vu, ws, ye, za, zm
     "domain status",
     // ae, am, au, aw, ax, br, cr, cz, de, dk, ee, fi, gw, hu, il, it, jp, ls, lt, lv, mc, mk, mw
     // mx, nl, nu, pf, pk, se, si, sm, sr, st, tg, th, tm, tz, ua, ug, uz
@@ -1096,8 +1096,8 @@ class Parser
     // cn, co, cv, cx, dm, do, ec, et, fj, fm, fo, gd, ge, gh, gi, gl, gm, gn, gs, gy, hm, hn, hr
     // ht, id, ie, im, in, io, iq, jo, jp, ke, ki, kn, kw, ky, kz, la, lb, lc, ly, ma, me, mg, ml
     // mm, mn, mr, ms, mu, my, mz, nf, ng, nz, om, pa, pe, pg, pk, pr, ps, pt, pw, qa, rw, sa, sb
-    // sc, sd, sg, sh, sl, so, sr, ss, st, sx, sy, tc, td, th, tl, to, tv, us, vc, vg, vn, vu, ws
-    // ye, za, zm
+    // sc, sd, sg, sh, sl, so, sr, ss, st, sx, sy, tc, td, th, tl, to, tv, us, vc, vg, vi, vn, vu
+    // ws, ye, za, zm
     "name server",
     // ar, at, ax, br, cr, cz, de, ee, fi, fr, il, ir, is, ls, lu, lv, mc, mk, mw, nu, pm, re, ru
     // se, su, tf, tz, ua, ve, wf, yt
