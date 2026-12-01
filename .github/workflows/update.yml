@@ -1,8 +1,6 @@
 name: Update public-suffix-list.dat and rdap-servers-iana.json and whois-servers-iana.json
 
 on:
-  schedule:
-    - cron: "0 1 * * *"
   workflow_dispatch:
 
 permissions:
