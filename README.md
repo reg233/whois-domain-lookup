@@ -36,7 +36,9 @@ A simple WHOIS domain lookup website with strong TLD compatibility.
 | [Demo 1](https://whois.233333.best) | IPv4 only |
 | [Demo 2](https://whois1.233333.best) | IPv4 + IPv6 |
 
-Demo 2 supports IPv6, so IPv6-only WHOIS servers (e.g. af, cx, gs) work there.
+Demo 2 supports IPv6, so IPv6-only WHOIS servers (e.g. pt) work there.
+
+> The demo sites are supported by free shared hosting and are intended for evaluation and testing only. Do not rely on them as production services.
 
 ## Features
 
@@ -228,7 +230,7 @@ Authorization: Bearer c0509a487a18b003ba05e505419ebb63e57a29158073e381f57160b5c5
 | 1 | [ac](https://en.wikipedia.org/wiki/.ac) | ![](https://uptime.233333.best/api/badge/2/status?label) | ![](https://uptime.233333.best/api/badge/15/status?label) |  |
 | 2 | [ad](https://en.wikipedia.org/wiki/.ad) | ![](https://uptime.233333.best/api/badge/3/status?label) | ![](https://uptime.233333.best/api/badge/16/status?label) |  |
 | 3 | [ae](https://en.wikipedia.org/wiki/.ae) | ![](https://uptime.233333.best/api/badge/4/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 4 | [af](https://en.wikipedia.org/wiki/.af) | ![](https://uptime.233333.best/api/badge/5/status?label) | ![](https://uptime.233333.best/api/badge/17/status?label) | WHOIS: IPv6 only |
+| 4 | [af](https://en.wikipedia.org/wiki/.af) | ![](https://uptime.233333.best/api/badge/5/status?label) | ![](https://uptime.233333.best/api/badge/17/status?label) |  |
 | 5 | [ag](https://en.wikipedia.org/wiki/.ag) | ![](https://uptime.233333.best/api/badge/6/status?label) | ![](https://uptime.233333.best/api/badge/18/status?label) |  |
 | 6 | [ai](https://en.wikipedia.org/wiki/.ai) | ![](https://uptime.233333.best/api/badge/7/status?label) | ![](https://uptime.233333.best/api/badge/19/status?label) |  |
 | 7 | [al](https://en.wikipedia.org/wiki/.al) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
@@ -277,7 +279,7 @@ Authorization: Bearer c0509a487a18b003ba05e505419ebb63e57a29158073e381f57160b5c5
 | 50 | [cu](https://en.wikipedia.org/wiki/.cu) | ![](https://uptime.233333.best/api/badge/62/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 51 | [cv](https://en.wikipedia.org/wiki/.cv) | ![](https://uptime.233333.best/api/badge/63/status?label) | ![](https://uptime.233333.best/api/badge/64/status?label) |  |
 | 52 | [cw](https://en.wikipedia.org/wiki/.cw) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 53 | [cx](https://en.wikipedia.org/wiki/.cx) | ![](https://uptime.233333.best/api/badge/65/status?label) | ![](https://uptime.233333.best/api/badge/66/status?label) | WHOIS: IPv6 only |
+| 53 | [cx](https://en.wikipedia.org/wiki/.cx) | ![](https://uptime.233333.best/api/badge/65/status?label) | ![](https://uptime.233333.best/api/badge/66/status?label) |  |
 | 54 | [cy](https://en.wikipedia.org/wiki/.cy) | ![](https://uptime.233333.best/api/badge/0/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 55 | [cz](https://en.wikipedia.org/wiki/.cz) | ![](https://uptime.233333.best/api/badge/67/status?label) | ![](https://uptime.233333.best/api/badge/68/status?label) |  |
 | 56 | [de](https://en.wikipedia.org/wiki/.de) | ![](https://uptime.233333.best/api/badge/69/status?label) | ![](https://uptime.233333.best/api/badge/70/status?label) |  |
@@ -313,11 +315,11 @@ Authorization: Bearer c0509a487a18b003ba05e505419ebb63e57a29158073e381f57160b5c5
 | 86 | [gp](https://en.wikipedia.org/wiki/.gp) | ![](https://uptime.233333.best/api/badge/108/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 87 | [gq](https://en.wikipedia.org/wiki/.gq) | ![](https://uptime.233333.best/api/badge/0/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 88 | [gr](https://en.wikipedia.org/wiki/.gr) | ![](https://uptime.233333.best/api/badge/109/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 89 | [gs](https://en.wikipedia.org/wiki/.gs) | ![](https://uptime.233333.best/api/badge/110/status?label) | ![](https://uptime.233333.best/api/badge/111/status?label) | WHOIS: IPv6 only |
+| 89 | [gs](https://en.wikipedia.org/wiki/.gs) | ![](https://uptime.233333.best/api/badge/110/status?label) | ![](https://uptime.233333.best/api/badge/111/status?label) |  |
 | 90 | [gt](https://en.wikipedia.org/wiki/.gt) | ![](https://uptime.233333.best/api/badge/112/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 91 | [gu](https://en.wikipedia.org/wiki/.gu) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 92 | [gw](https://en.wikipedia.org/wiki/.gw) | ![](https://uptime.233333.best/api/badge/113/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 93 | [gy](https://en.wikipedia.org/wiki/.gy) | ![](https://uptime.233333.best/api/badge/114/status?label) | ![](https://uptime.233333.best/api/badge/115/status?label) | WHOIS: IPv6 only |
+| 93 | [gy](https://en.wikipedia.org/wiki/.gy) | ![](https://uptime.233333.best/api/badge/114/status?label) | ![](https://uptime.233333.best/api/badge/115/status?label) |  |
 | 94 | [hk](https://en.wikipedia.org/wiki/.hk) | ![](https://uptime.233333.best/api/badge/116/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 95 | [hm](https://en.wikipedia.org/wiki/.hm) | ![](https://uptime.233333.best/api/badge/117/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 96 | [hn](https://en.wikipedia.org/wiki/.hn) | ![](https://uptime.233333.best/api/badge/118/status?label) | ![](https://uptime.233333.best/api/badge/119/status?label) |  |
@@ -341,7 +343,7 @@ Authorization: Bearer c0509a487a18b003ba05e505419ebb63e57a29158073e381f57160b5c5
 | 114 | [ke](https://en.wikipedia.org/wiki/.ke) | ![](https://uptime.233333.best/api/badge/142/status?label) | ![](https://uptime.233333.best/api/badge/143/status?label) |  |
 | 115 | [kg](https://en.wikipedia.org/wiki/.kg) | ![](https://uptime.233333.best/api/badge/144/status?label) | ![](https://uptime.233333.best/api/badge/145/status?label) |  |
 | 116 | [kh](https://en.wikipedia.org/wiki/.kh) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 117 | [ki](https://en.wikipedia.org/wiki/.ki) | ![](https://uptime.233333.best/api/badge/146/status?label) | ![](https://uptime.233333.best/api/badge/147/status?label) | WHOIS: IPv6 only |
+| 117 | [ki](https://en.wikipedia.org/wiki/.ki) | ![](https://uptime.233333.best/api/badge/146/status?label) | ![](https://uptime.233333.best/api/badge/147/status?label) |  |
 | 118 | [km](https://en.wikipedia.org/wiki/.km) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 119 | [kn](https://en.wikipedia.org/wiki/.kn) | ![](https://uptime.233333.best/api/badge/148/status?label) | ![](https://uptime.233333.best/api/badge/149/status?label) |  |
 | 120 | [kp](https://en.wikipedia.org/wiki/.kp) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
@@ -385,7 +387,7 @@ Authorization: Bearer c0509a487a18b003ba05e505419ebb63e57a29158073e381f57160b5c5
 | 158 | [na](https://en.wikipedia.org/wiki/.na) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/199/status?label) | RDAP: Forbidden |
 | 159 | [nc](https://en.wikipedia.org/wiki/.nc) | ![](https://uptime.233333.best/api/badge/200/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 160 | [ne](https://en.wikipedia.org/wiki/.ne) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 161 | [nf](https://en.wikipedia.org/wiki/.nf) | ![](https://uptime.233333.best/api/badge/201/status?label) | ![](https://uptime.233333.best/api/badge/202/status?label) | WHOIS: IPv6 only |
+| 161 | [nf](https://en.wikipedia.org/wiki/.nf) | ![](https://uptime.233333.best/api/badge/201/status?label) | ![](https://uptime.233333.best/api/badge/202/status?label) |  |
 | 162 | [ng](https://en.wikipedia.org/wiki/.ng) | ![](https://uptime.233333.best/api/badge/203/status?label) | ![](https://uptime.233333.best/api/badge/204/status?label) |  |
 | 163 | [ni](https://en.wikipedia.org/wiki/.ni) | ![](https://uptime.233333.best/api/badge/205/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 164 | [nl](https://en.wikipedia.org/wiki/.nl) | ![](https://uptime.233333.best/api/badge/206/status?label) | ![](https://uptime.233333.best/api/badge/207/status?label) |  |
@@ -416,7 +418,7 @@ Authorization: Bearer c0509a487a18b003ba05e505419ebb63e57a29158073e381f57160b5c5
 | 189 | [ru](https://en.wikipedia.org/wiki/.ru) | ![](https://uptime.233333.best/api/badge/238/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 190 | [rw](https://en.wikipedia.org/wiki/.rw) | ![](https://uptime.233333.best/api/badge/239/status?label) | ![](https://uptime.233333.best/api/badge/240/status?label) |  |
 | 191 | [sa](https://en.wikipedia.org/wiki/.sa) | ![](https://uptime.233333.best/api/badge/241/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 192 | [sb](https://en.wikipedia.org/wiki/.sb) | ![](https://uptime.233333.best/api/badge/242/status?label) | ![](https://uptime.233333.best/api/badge/243/status?label) | WHOIS: IPv6 only |
+| 192 | [sb](https://en.wikipedia.org/wiki/.sb) | ![](https://uptime.233333.best/api/badge/242/status?label) | ![](https://uptime.233333.best/api/badge/243/status?label) |  |
 | 193 | [sc](https://en.wikipedia.org/wiki/.sc) | ![](https://uptime.233333.best/api/badge/244/status?label) | ![](https://uptime.233333.best/api/badge/245/status?label) |  |
 | 194 | [sd](https://en.wikipedia.org/wiki/.sd) | ![](https://uptime.233333.best/api/badge/246/status?label) | ![](https://uptime.233333.best/api/badge/247/status?label) |  |
 | 195 | [se](https://en.wikipedia.org/wiki/.se) | ![](https://uptime.233333.best/api/badge/248/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
