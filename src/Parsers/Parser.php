@@ -1150,10 +1150,10 @@ class Parser
   }
 
   private const DNSSEC_SIGNED_KEYWORDS = [
-    // ac, ad, af, ag, ai, at, au, aw, bg, bh, bi, bj, bw, bz, ca, cc, ci, cn, co, cx, dk, dm, ec
-    // fi, fm, fo, ga, gd, gi, gl, gs, gy, hk, hn, ht, id, ie, il, in, io, is, ke, ki, kr, kw, ky
-    // la, lb, lc, mc, md, me, mg, ml, mm, mn, mr, mu, my, nf, nl, no, nu, nz, pg, pl, pr, pw, ro
-    // sa, sb, sc, se, sg, sh, sk, sn, ss, sx, th, tl, tn, tv, us, vc, vn, vu, za, zm
+    // ac, ad, af, ag, ai, as, at, au, aw, bg, bh, bi, bj, bw, bz, ca, cc, ci, cn, co, cx, dk, dm
+    // ec, fi, fm, fo, ga, gd, gi, gl, gs, gy, hk, hn, ht, id, ie, il, in, io, is, ke, ki, kr, kw
+    // ky, la, lb, lc, mc, md, me, mg, ml, mm, mn, mr, mu, my, nf, nl, no, nu, nz, pg, pl, pr, pw
+    // ro, sa, sb, sc, se, sg, sh, sk, sn, ss, sx, th, tl, tn, tv, us, vc, vn, vu, za, zm
     "dnssec",
     // gr
     "delegation signed",
@@ -1181,10 +1181,10 @@ class Parser
   ];
 
   private const DNSSEC_SIGNED_VALUES = [
-    // ac, ad, af, ag, ai, au, bh, bi, bj, bw, bz, ca, cc, ci, cn, co, cx, dm, ec, fm, fo, ga, gd
-    // gi, gl, gs, gy, hk, hn, ht, ie, in, io, ke, ki, kw, ky, la, lb, lc, me, mg, ml, mm, mn, mr
-    // mu, my, nf, nz, pg, pr, pw, sa, sb, sc, sg, sh, sn, ss, sx, th, tl, tv, us, vc, vn, vu, za
-    // zm
+    // ac, ad, af, ag, ai, as, au, bh, bi, bj, bw, bz, ca, cc, ci, cn, co, cx, dm, ec, fm, fo, ga
+    // gd, gi, gl, gs, gy, hk, hn, ht, ie, in, io, ke, ki, kw, ky, la, lb, lc, me, mg, ml, mm, mn
+    // mr, mu, my, nf, nz, pg, pr, pw, sa, sb, sc, sg, sh, sn, ss, sx, th, tl, tv, us, vc, vn, vu
+    // za, zm
     "signeddelegation",
     // at, id, il, kr, mc, no, pl, tn, uk
     "signed",

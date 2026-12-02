@@ -35,14 +35,10 @@ html {
   --surface-input: #f9fbff;
   --surface-link-hover: #007fff14;
   --surface-page: #eef6ff;
-  --surface-primary-button: linear-gradient(
-    135deg,
-    var(--brand-primary),
-    #4db2ff
-  );
-  --surface-primary-button-active: linear-gradient(135deg, #0079f2, #49a9f2);
-  --surface-primary-button-disabled: linear-gradient(135deg, #60afff, #90cfff);
-  --surface-primary-button-hover: linear-gradient(135deg, #0086ff, #50bbff);
+  --surface-primary-button: var(--brand-primary);
+  --surface-primary-button-active: #0079f2;
+  --surface-primary-button-disabled: #60afff;
+  --surface-primary-button-hover: #0086ff;
   --surface-raw-data-button: #cfe6ff;
   --surface-raw-data-button-active: #a9cdff;
   --surface-raw-data-button-hover: #bddbff;
@@ -58,7 +54,7 @@ html {
   --text-link-underline-hover: #00469eb3;
   --text-muted: #506f95;
   --text-primary: #0c1f3f;
-  --text-primary-button: #f8fbff;
+  --text-primary-button: #ffffff;
   --text-secondary: #2b466f;
   --text-toggle-active: #005fcc;
   --text-tooltip: #f8fbff;
@@ -101,14 +97,10 @@ html[data-theme="dark"] {
   --surface-input: #070d21;
   --surface-link-hover: #66b2ff1a;
   --surface-page: #050a1a;
-  --surface-primary-button: linear-gradient(
-    135deg,
-    var(--brand-primary),
-    #66b2ff
-  );
-  --surface-primary-button-active: linear-gradient(135deg, #0079f2, #61a9f2);
-  --surface-primary-button-disabled: linear-gradient(135deg, #004f9f, #406f9f);
-  --surface-primary-button-hover: linear-gradient(135deg, #0086ff, #6bbcff);
+  --surface-primary-button: var(--brand-primary);
+  --surface-primary-button-active: #0079f2;
+  --surface-primary-button-disabled: #004f9f;
+  --surface-primary-button-hover: #0086ff;
   --surface-raw-data-button: #13244a;
   --surface-raw-data-button-active: #24508a;
   --surface-raw-data-button-hover: #1a3765;
@@ -124,7 +116,7 @@ html[data-theme="dark"] {
   --text-link-underline-hover: #d7ecffd1;
   --text-muted: #9ab4d8;
   --text-primary: #f2f7ff;
-  --text-primary-button: #f8fbff;
+  --text-primary-button: #ffffff;
   --text-secondary: #ccdaf3;
   --text-toggle-active: #79bfff;
   --text-tooltip: #0c1530;

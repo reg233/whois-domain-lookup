@@ -3,3 +3,8 @@ parameters:
   paths:
     - config
     - src
+  ignoreErrors:
+    -
+      messages:
+        - '#DOMAttr|DOMElement|DOMNode#'
+      path: src/WHOISWeb.php

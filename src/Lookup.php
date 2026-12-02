@@ -215,18 +215,8 @@ class Lookup
       return;
     }
 
-    $boolProperties = [
-      "registered",
-      "gracePeriod",
-      "redemptionPeriod",
-      "pendingDelete",
-      "hold",
-      "inactive",
-    ];
-
-    foreach ($boolProperties as $property) {
-      $this->parser->$property = $rdapParser->$property;
-    }
+    $this->parser->reserved = false;
+    $this->parser->registered = true;
 
     $stringProperties = [
       "domain",
@@ -236,16 +226,7 @@ class Lookup
       "registrar",
       "registrarURL",
       "registrarIANAId",
-      "registrarWHOISServer",
       "registrarRDAPServer",
-      "creationDate",
-      "expirationDate",
-      "updatedDate",
-      "availableDate",
-      "createdAgo",
-      "expiresIn",
-      "updatedAgo",
-      "availableIn",
     ];
 
     foreach ($stringProperties as $property) {
@@ -254,21 +235,35 @@ class Lookup
       }
     }
 
-    $nullableStringProperties = [
-      "creationDateISO8601",
-      "expirationDateISO8601",
-      "updatedDateISO8601",
-      "availableDateISO8601",
+    $dateGroups = [
+      ["creationDate", "creationDateISO8601", "createdAgo", "createdAgoSeconds"],
+      ["expirationDate", "expirationDateISO8601", "expiresIn", "expiresInSeconds"],
+      ["updatedDate", "updatedDateISO8601", "updatedAgo", "updatedAgoSeconds"],
     ];
 
-    foreach ($nullableStringProperties as $property) {
-      if ($rdapParser->$property !== null && $rdapParser->$property !== "") {
-        $this->parser->$property = $rdapParser->$property;
+    foreach ($dateGroups as [$date, $dateISO8601, $relativeText, $relativeSeconds]) {
+      if ($rdapParser->$dateISO8601 !== null && $rdapParser->$dateISO8601 !== "") {
+        $this->parser->$date = $rdapParser->$date;
+        $this->parser->$dateISO8601 = $rdapParser->$dateISO8601;
+        $this->parser->$relativeText = $rdapParser->$relativeText;
+        $this->parser->$relativeSeconds = $rdapParser->$relativeSeconds;
       }
     }
 
     if ($rdapParser->status) {
       $this->parser->status = $rdapParser->status;
+
+      $statusProperties = [
+        "gracePeriod",
+        "redemptionPeriod",
+        "pendingDelete",
+        "hold",
+        "inactive",
+      ];
+
+      foreach ($statusProperties as $property) {
+        $this->parser->$property = $rdapParser->$property;
+      }
     }
 
     if ($rdapParser->nameServers) {
@@ -277,19 +272,6 @@ class Lookup
 
     if ($rdapParser->dnssecSigned !== null) {
       $this->parser->dnssecSigned = $rdapParser->dnssecSigned;
-    }
-
-    $nullableIntProperties = [
-      "createdAgoSeconds",
-      "expiresInSeconds",
-      "updatedAgoSeconds",
-      "availableInSeconds",
-    ];
-
-    foreach ($nullableIntProperties as $property) {
-      if ($rdapParser->$property !== null) {
-        $this->parser->$property = $rdapParser->$property;
-      }
     }
 
     $this->parser->unknown = $this->parser->getUnknown();

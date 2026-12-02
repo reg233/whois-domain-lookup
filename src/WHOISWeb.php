@@ -168,7 +168,7 @@ class WHOISWeb
 
   private function getBB(): string
   {
-    $url = "https://whois.telecoms.gov.bb/status/" . $this->domain;
+    $url = "https://whois.telecoms.gov.bb/status/$this->domain";
 
     $html = $this->request($url);
 
@@ -603,7 +603,7 @@ class WHOISWeb
 
   private function getGT(): string
   {
-    $url = "https://www.gt/sitio/whois.php?dn=" . $this->domain . "&lang=en";
+    $url = "https://www.gt/sitio/whois.php?dn=$this->domain&lang=en";
 
     $html = $this->request($url);
 
@@ -676,7 +676,7 @@ class WHOISWeb
 
   private function getGW(): string
   {
-    $url = "https://registar.nic.gw/en/whois/" . $this->domain . "/";
+    $url = "https://registar.nic.gw/en/whois/$this->domain/";
 
     ["code" => $code, "body" => $html] = $this->requestWithInfo($url);
 
@@ -785,7 +785,7 @@ class WHOISWeb
 
   private function getHU(): string
   {
-    $url = "https://info.domain.hu/webwhois/en/domain/" . $this->domain;
+    $url = "https://info.domain.hu/webwhois/en/domain/$this->domain";
 
     $options = [CURLOPT_POST => true, CURLOPT_POSTFIELDS => []];
 
@@ -933,7 +933,7 @@ class WHOISWeb
 
   private function getLK(): string
   {
-    $url = "https://register.domains.lk/proxy/domains/single-search?keyword=" . $this->domain;
+    $url = "https://register.domains.lk/proxy/domains/single-search?keyword=$this->domain";
 
     $jsonText = $this->request($url);
 
@@ -973,7 +973,7 @@ class WHOISWeb
 
   private function getNI(): string
   {
-    $url = "https://apiecommercenic.uni.edu.ni/api/v1/dominios/whois?dominio=" . $this->domain;
+    $url = "https://apiecommercenic.uni.edu.ni/api/v1/dominios/whois?dominio=$this->domain";
 
     ["code" => $code, "body" => $jsonText] = $this->requestWithInfo($url);
 
@@ -1154,15 +1154,19 @@ class WHOISWeb
 
   private function getPA(): string
   {
-    $url = "https://nic.pa:8080/whois/" . $this->domain;
+    $url = "https://nic.pa:8080/whois/$this->domain";
 
-    ["code" => $code, "body" => $jsonText] = $this->requestWithInfo($url);
+    $options = [
+      CURLOPT_HTTPHEADER => ["Accept-Language: en-US"],
+    ];
 
-    if ($code === 404) {
-      return "Domain not found";
-    }
+    $jsonText = $this->request($url, $options);
 
     $json = json_decode($jsonText, true);
+
+    if (($json["status"] ?? null) !== 200) {
+      return $json["mensaje"] ?? "Domain not found";
+    }
 
     $whois = "";
 
@@ -1176,22 +1180,23 @@ class WHOISWeb
       $whois .= "Domain Status: " . ($payload["Estatus"] ?? "") . "\n";
 
       foreach ($payload["NS"] ?? [] as $nameServer) {
-        $whois .= "Name Server: " . $nameServer . "\n";
+        $whois .= "Name Server: $nameServer\n";
       }
 
       if (isset($payload["titular"]["contacto"])) {
         $contact = $payload["titular"]["contacto"];
 
-        $whois .= "Registrant Name: " . ($contact["nombre"] ?? "") . "\n";
-        $whois .= "Registrant Street: " . implode(", ", array_filter([$contact["direccion1"] ?? "", $contact["direccion2"] ?? ""])) . "\n";
-        $whois .= "Registrant City: " . ($contact["ciudad"] ?? "") . "\n";
-        $whois .= "Registrant State/Province: " . ($contact["estado"] ?? "") . "\n";
+        $name = implode(
+          " ",
+          array_filter([$contact["nombre"] ?? "", $contact["apellido"] ?? ""]),
+        );
+
+        $whois .= "Registrant Name: $name\n";
+        $whois .= "Registrant Address: " . ($contact["direccion"] ?? "") . "\n";
         $whois .= "Registrant Country: " . ($contact["ubicacion"] ?? "") . "\n";
-        $whois .= "Registrant Phone: " . implode(", ", array_filter([$contact["telefono"] ?? "", $contact["telefono_oficina"] ?? ""])) . "\n";
+        $whois .= "Registrant Phone: " . ($contact["telefono"] ?? "") . "\n";
         $whois .= "Registrant Email: " . ($contact["email"] ?? "") . "\n";
       }
-    } elseif (isset($json["mensaje"])) {
-      $whois .= $json["mensaje"];
     }
 
     return $whois;
@@ -1344,13 +1349,13 @@ class WHOISWeb
    */
   private function getVN(): string
   {
-    $url = "https://whois.inet.vn/whois?domain=" . $this->domain;
+    $url = "https://whois.inet.vn/whois?domain=$this->domain";
 
     $options = [CURLOPT_HEADER => true, CURLOPT_NOBODY => true];
 
     ["headers" => $headers] = $this->requestWithInfo($url, $options);
 
-    $url = "https://whois.inet.vn/api/whois/domainspecify/" . $this->domain;
+    $url = "https://whois.inet.vn/api/whois/domainspecify/$this->domain";
 
     $options = [
       CURLOPT_HTTPHEADER => ["X-Requested-With: XMLHttpRequest"],
