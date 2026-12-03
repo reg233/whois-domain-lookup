@@ -1,6 +1,6 @@
 {
   "description": "RDAP bootstrap file for Domain Name System registrations",
-  "publication": "2026-11-20T23:00:03Z",
+  "publication": "2026-12-02T20:00:03Z",
   "services": [
     [
       [
@@ -2488,6 +2488,14 @@
     ],
     [
       [
+        "gf"
+      ],
+      [
+        "https://rdap.nic.gf/"
+      ]
+    ],
+    [
+      [
         "gmx"
       ],
       [
@@ -2964,6 +2972,14 @@
       ],
       [
         "https://rdap.nic.moto/"
+      ]
+    ],
+    [
+      [
+        "mq"
+      ],
+      [
+        "https://rdap.nic.mq/"
       ]
     ],
     [
