@@ -52,7 +52,6 @@
   "radio.fm": "whois.centralnic.com",
   "inc.hk": "whois.registry.hk.com",
   "ltd.hk": "whois.registry.hk.com",
-  "nyc.mn": "whois43.publiczone.org",
   "gb.net": "whois.centralnic.com",
   "hu.net": "whois.centralnic.com",
   "jp.net": "whois.centralnic.com",
@@ -86,16 +85,8 @@
   "pp.ua": "whois.pp.ua",
   "v.ua": "whois.v.ua",
   "ac.uk": "whois.ac.uk",
-  "ngo.us": "whois.ngo.us",
   "co.uz": "whois.reg.uz",
   "com.uz": "whois.reg.uz",
   "net.uz": "whois.reg.uz",
-  "org.uz": "whois.reg.uz",
-  "com.cn.st": "whois43.publiczone.org",
-  "dev.cn.st": "whois43.publiczone.org",
-  "edu.cn.st": "whois43.publiczone.org",
-  "me.cn.st": "whois43.publiczone.org",
-  "net.cn.st": "whois43.publiczone.org",
-  "ngo.cn.st": "whois43.publiczone.org",
-  "org.cn.st": "whois43.publiczone.org"
+  "org.uz": "whois.reg.uz"
 }

@@ -27,7 +27,6 @@ class WHOISWeb
     "cy" => ["cy"],
     "dj" => ["dj"],
     "dz1" => ["الجزائر"],
-    "gf" => ["gf", "mq"],
     "gm" => ["gm"],
     "gq" => ["gq"],
     "gr" => ["gr", "ελ"],
@@ -397,58 +396,6 @@ class WHOISWeb
     $whois .= "Tech Email: " . ($json["emailTech"] ?? "") . "\n";
 
     return $whois;
-  }
-
-  private function getGF(): string
-  {
-    $url = "https://www.dom-enic.com/whois.html";
-
-    $data = [
-      "SMq5BXJw" => $this->domainParts[0],
-      "UQWhRrMF" => "." . $this->domainParts[1],
-    ];
-
-    $options = [
-      CURLOPT_POST => true,
-      CURLOPT_POSTFIELDS => $data,
-    ];
-
-    $html = $this->request($url, $options);
-
-    $document = new DOMDocument();
-    $document->loadHTML($html);
-
-    $xPath = new DOMXPath($document);
-
-    $message = $xPath->query('//div[@class="texte1"]')->item(0)?->textContent;
-    if ($message && trim($message)) {
-      return trim($message);
-    }
-
-    $whois = "";
-
-    $blockquotes = $document->getElementsByTagName("blockquote");
-    foreach ($blockquotes as $i => $blockquote) {
-      foreach ($blockquote->childNodes as $child) {
-        switch ($child->nodeName) {
-          case "br":
-            $whois .= "\n";
-            break;
-          case "#text":
-          case "u":
-            $whois .= str_replace("\r\n", " ", trim($child->textContent));
-            break;
-          default:
-            break;
-        }
-      }
-
-      if ($i < $blockquotes->length - 1) {
-        $whois .= "\n\n";
-      }
-    }
-
-    return preg_replace("/ {2,}/", " ", $whois);
   }
 
   private function getGM(): string

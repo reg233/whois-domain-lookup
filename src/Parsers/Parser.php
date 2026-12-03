@@ -285,9 +285,9 @@ class Parser
   }
 
   private const UNREGISTERED_KEYWORDS = [
-    // ac, ag, ai, au, ax, bm, bn, bz, ca, ee, fi, fr, ga, gg, gi, gm, gw, hm, ie, im, io, je, kg
-    // kr, lc, me, mn, mu, ni, nu, nz, pa, pm, pr, re, sc, se, sg, sh, sk, sn, sx, tf, ug, uz, vc
-    // wf, ye, yt
+    // ac, ag, ai, au, ax, bm, bn, bz, ca, ee, fi, fr, ga, gf, gg, gi, gm, gw, hm, ie, im, io, je
+    // kg, kr, lc, me, mn, mq, mu, ni, nu, nz, pa, pm, pr, re, sc, se, sg, sh, sk, sn, sx, tf, ug
+    // uz, vc, wf, ye, yt
     "not found",
     // ad, af, as, bw, by, ci, cm, co, cv, cx, ec, et, fj, fm, fo, gd, gl, gn, gs, gy, hn, ht, id
     // ke, ki, kn, la, lb, ly, ma, mg, ml, mm, mr, ms, mz, nf, ng, pg, pw, rw, sb, sd, so, ss, td
@@ -352,15 +352,16 @@ class Parser
 
   private const DOMAIN_KEYWORDS = [
     // ac, ad, ae, af, ag, ai, am, as, au, aw, bb, bd, bf, bg, bh, bi, bj, bm, bn, bo, bt, bw, by
-    // bz, ca, cc, cd, ci, cm, cn, co, cv, cx, dm, do, dz, ec, et, fj, fm, fo, gd, ge, gf, gh, gi
-    // gl, gm, gn, gs, gt, gw, gy, hk, hm, hn, hr, ht, id, ie, im, in, io, iq, jo, jp, ke, ki, kn
-    // kr, kw, ky, kz, la, lb, lc, lk, ly, ma, me, mg, ml, mm, mn, mo, mq, mr, ms, mu, mx, my, mz
-    // nf, ng, ni, nl, no, np, nr, nz, om, pa, pe, pg, pr, ps, pw, qa, ro, rs, rw, sa, sb, sc, sd
-    // se, sg, sh, sl, sm, so, ss, st, sx, sy, tc, td, th, tl, tn, to, tt, tv, ug, us, uz, vc, vg
-    // vi, vn, vu, ws, ye, za, zm
+    // bz, ca, cc, cd, ci, cm, cn, co, cv, cx, dm, do, dz, ec, et, fj, fm, fo, gd, ge, gh, gi, gl
+    // gm, gn, gs, gt, gw, gy, hk, hm, hn, hr, ht, id, ie, im, in, io, iq, jo, jp, ke, ki, kn, kr
+    // kw, ky, kz, la, lb, lc, lk, ly, ma, me, mg, ml, mm, mn, mo, mr, ms, mu, mx, my, mz, nf, ng
+    // ni, nl, no, np, nr, nz, om, pa, pe, pg, pr, ps, pw, qa, ro, rs, rw, sa, sb, sc, sd, se, sg
+    // sh, sl, sm, so, ss, st, sx, sy, tc, td, th, tl, tn, to, tt, tv, ug, us, uz, vc, vg, vi, vn
+    // vu, ws, ye, za, zm
     "domain name",
-    // ar, at, ax, be, br, cr, cz, de, dk, eu, fi, fr, gg, gr, hu, il, ir, is, it, je, ls, lt, lv
-    // mc, mk, mw, nc, nu, pk, pm, pt, re, ru, si, sk, sr, su, tf, tg, tm, tz, ua, ve, wf, yt
+    // ar, at, ax, be, br, cr, cz, de, dk, eu, fi, fr, gf, gg, gr, hu, il, ir, is, it, je, ls, lt
+    // lv, mc, mk, mq, mw, nc, nu, pk, pm, pt, re, ru, si, sk, sr, su, tf, tg, tm, tz, ua, ve, wf
+    // yt
     "domain",
     // lu
     "domainname",
@@ -389,7 +390,7 @@ class Parser
 
   private const REGISTRY_WEBSITE = [
     // iana
-    "remarks:      registration information",
+    "remarks:      registration information(?::\nremarks)?",
   ];
 
   protected function getRegistryWebsiteRegExp(): string
@@ -439,12 +440,12 @@ class Parser
 
   private const REGISTRAR_KEYWORDS = [
     // ac, ad, af, ag, ai, am, ar, as, at, ax, bb, bf, bh, bi, bj, bm, bn, bt, bw, by, bz, ca, cc
-    // cd, ci, cm, co, cr, cv, cx, cz, dk, dm, do, dz, ec, et, fi, fj, fm, fo, fr, ga, gd, ge, gg
-    // gh, gi, gl, gm, gn, gs, gy, hm, hn, hr, ht, hu, id, ie, in, io, iq, je, jo, ke, ki, kn, kw
-    // ky, la, lb, lc, ls, lt, ly, ma, mc, md, me, mg, mk, ml, mm, mn, mr, ms, mu, mw, mx, my, mz
-    // nc, nf, ng, nu, nz, om, pg, pm, pr, ps, pw, qa, re, ro, rs, ru, rw, sb, sc, sd, se, sg, sh
-    // si, sn, so, ss, st, su, sx, td, tf, tg, th, tl, tn, to, tv, tz, us, uz, vc, ve, vg, vi, vn
-    // vu, wf, ws, ye, yt, za, zm
+    // cd, ci, cm, co, cr, cv, cx, cz, dk, dm, do, dz, ec, et, fi, fj, fm, fo, fr, ga, gd, ge, gf
+    // gg, gh, gi, gl, gm, gn, gs, gy, hm, hn, hr, ht, hu, id, ie, in, io, iq, je, jo, ke, ki, kn
+    // kw, ky, la, lb, lc, ls, lt, ly, ma, mc, md, me, mg, mk, ml, mm, mn, mq, mr, ms, mu, mw, mx
+    // my, mz, nc, nf, ng, nu, nz, om, pg, pm, pr, ps, pw, qa, re, ro, rs, ru, rw, sb, sc, sd, se
+    // sg, sh, si, sn, so, ss, st, su, sx, td, tf, tg, th, tl, tn, to, tv, tz, us, uz, vc, ve, vg
+    // vi, vn, vu, wf, ws, ye, yt, za, zm
     "registrar",
     // ae, au, cl, hk, il
     "registrar name",
@@ -568,7 +569,7 @@ class Parser
     "creation date",
     // am, ar, be, cr, cz, dk, ee, hu, ls, lt, mk, mw, tz, ve
     "registered",
-    // ax, br, fi, fr, is, it, mc, no, nu, pl, pm, re, ru, se, si, sk, su, tf, ua, wf, yt
+    // ax, br, fi, fr, gf, is, it, mc, mq, no, nu, pl, pm, re, ru, se, si, sk, su, tf, ua, wf, yt
     "created",
     // bd, bo
     "activation date",
@@ -634,7 +635,7 @@ class Parser
     "expire",
     // bb, hr, ws
     "registrar registration expiration date",
-    // bd, dz, fr, hk, hu, im, pk, pm, re, tf, uk, wf, yt
+    // bd, dz, fr, gf, hk, hu, im, mq, pk, pm, re, tf, uk, wf, yt
     "expiry date",
     // bn, bt, by, cl, gr, gw, kr, mx, pt, rs, uz
     "expiration date",
@@ -700,7 +701,7 @@ class Parser
     "modified date",
     // by
     "update date",
-    // fr, pm, re, tf, wf, yt
+    // fr, gf, mq, pm, re, tf, wf, yt
     "last-update",
     // gr, kr, np
     "last updated date",
@@ -1099,8 +1100,8 @@ class Parser
     // sc, sd, sg, sh, sl, so, sr, ss, st, sx, sy, tc, td, th, tl, to, tv, us, vc, vg, vi, vn, vu
     // ws, ye, za, zm
     "name server",
-    // ar, at, ax, br, cr, cz, de, ee, fi, fr, il, ir, is, ls, lu, lv, mc, mk, mw, nu, pm, re, ru
-    // se, su, tf, tz, ua, ve, wf, yt
+    // ar, at, ax, br, cr, cz, de, ee, fi, fr, gf, il, ir, is, ls, lu, lv, mc, mk, mq, mw, nu, pm
+    // re, ru, se, su, tf, tz, ua, ve, wf, yt
     "nserver",
     // dk
     "hostname",
@@ -1168,7 +1169,7 @@ class Parser
     "dsrecord",
     // cr, cz, de, ee, tz, ve
     "dnskey",
-    // fr, pm, re, tf, wf, yt
+    // fr, gf, mq, pm, re, tf, wf, yt
     "key1-tag",
     // jp
     "signing key",
