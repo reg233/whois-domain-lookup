@@ -305,7 +305,7 @@ Authorization: Bearer c0509a487a18b003ba05e505419ebb63e57a29158073e381f57160b5c5
 | 76 | [gb](https://en.wikipedia.org/wiki/.gb) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 77 | [gd](https://en.wikipedia.org/wiki/.gd) | ![](https://uptime.233333.best/api/badge/95/status?label) | ![](https://uptime.233333.best/api/badge/96/status?label) |  |
 | 78 | [ge](https://en.wikipedia.org/wiki/.ge) | ![](https://uptime.233333.best/api/badge/97/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 79 | [gf](https://en.wikipedia.org/wiki/.gf) | ![](https://uptime.233333.best/api/badge/98/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
+| 79 | [gf](https://en.wikipedia.org/wiki/.gf) | ![](https://uptime.233333.best/api/badge/98/status?label) | ![](https://uptime.233333.best/api/badge/329/status?label) |  |
 | 80 | [gg](https://en.wikipedia.org/wiki/.gg) | ![](https://uptime.233333.best/api/badge/99/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 81 | [gh](https://en.wikipedia.org/wiki/.gh) | ![](https://uptime.233333.best/api/badge/100/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 82 | [gi](https://en.wikipedia.org/wiki/.gi) | ![](https://uptime.233333.best/api/badge/101/status?label) | ![](https://uptime.233333.best/api/badge/102/status?label) |  |
@@ -374,7 +374,7 @@ Authorization: Bearer c0509a487a18b003ba05e505419ebb63e57a29158073e381f57160b5c5
 | 145 | [mn](https://en.wikipedia.org/wiki/.mn) | ![](https://uptime.233333.best/api/badge/182/status?label) | ![](https://uptime.233333.best/api/badge/183/status?label) |  |
 | 146 | [mo](https://en.wikipedia.org/wiki/.mo) | ![](https://uptime.233333.best/api/badge/184/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
 | 147 | [mp](https://en.wikipedia.org/wiki/.mp) | ![](https://uptime.233333.best/api/badge/0/status?label) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
-| 148 | [mq](https://en.wikipedia.org/wiki/.mq) | ![](https://uptime.233333.best/api/badge/185/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |
+| 148 | [mq](https://en.wikipedia.org/wiki/.mq) | ![](https://uptime.233333.best/api/badge/185/status?label) | ![](https://uptime.233333.best/api/badge/330/status?label) |  |
 | 149 | [mr](https://en.wikipedia.org/wiki/.mr) | ![](https://uptime.233333.best/api/badge/186/status?label) | ![](https://uptime.233333.best/api/badge/187/status?label) |  |
 | 150 | [ms](https://en.wikipedia.org/wiki/.ms) | ![](https://uptime.233333.best/api/badge/188/status?label) | ![](https://uptime.233333.best/api/badge/189/status?label) |  |
 | 151 | [mt](https://en.wikipedia.org/wiki/.mt) | ![](https://uptime.233333.best/api/badge/0/status?label=Web) | ![](https://uptime.233333.best/api/badge/0/status?label) |  |

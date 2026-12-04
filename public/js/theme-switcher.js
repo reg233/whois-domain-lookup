@@ -15,8 +15,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
       const theme = themeButton.dataset.theme;
 
-      appleTheme(theme);
-      appleThemeButton(theme);
+      applyTheme(theme);
+      applyThemeButton(theme);
 
       if (theme) {
         localStorage.setItem("theme", theme);
@@ -26,7 +26,7 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  const appleThemeButton = (theme) => {
+  const applyThemeButton = (theme) => {
     themeButtons.forEach((themeButton) => {
       if (themeButton.dataset.theme === theme) {
         themeButton.setAttribute("data-selected", "true");
@@ -36,7 +36,7 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  appleThemeButton(localTheme);
+  applyThemeButton(localTheme);
 
   const hideOnEsc = {
     name: "hideOnEsc",

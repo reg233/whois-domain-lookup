@@ -9,7 +9,7 @@ if (!availableThemes.includes(localTheme)) {
   localTheme = undefined;
 }
 
-const appleTheme = (theme) => {
+const applyTheme = (theme) => {
   const isDark = theme
     ? theme === "dark"
     : window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -24,12 +24,12 @@ const appleTheme = (theme) => {
     .trim();
 };
 
-appleTheme(localTheme);
+applyTheme(localTheme);
 
 window
   .matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change", (e) => {
     if (!availableThemes.includes(localStorage.getItem("theme"))) {
-      appleTheme(e.matches ? "dark" : "light");
+      applyTheme(e.matches ? "dark" : "light");
     }
   });

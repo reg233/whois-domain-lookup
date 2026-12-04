@@ -1104,7 +1104,10 @@ class WHOISWeb
     $url = "https://nic.pa:8080/whois/$this->domain";
 
     $options = [
-      CURLOPT_HTTPHEADER => ["Accept-Language: en-US"],
+      CURLOPT_HTTPHEADER => [
+        "Accept-Language: en-US",
+        "Origin: https://nic.pa",
+      ],
     ];
 
     $jsonText = $this->request($url, $options);
@@ -1137,12 +1140,16 @@ class WHOISWeb
           " ",
           array_filter([$contact["nombre"] ?? "", $contact["apellido"] ?? ""]),
         );
+        $address = implode(
+          ", ",
+          array_filter([$contact["direccion1"] ?? "", $contact["direccion2"] ?? ""]),
+        );
 
         $whois .= "Registrant Name: $name\n";
-        $whois .= "Registrant Address: " . ($contact["direccion"] ?? "") . "\n";
+        $whois .= "Registrant Address: $address\n";
+        $whois .= "Registrant City: " . ($contact["ciudad"] ?? "") . "\n";
+        $whois .= "Registrant State/Province: " . ($contact["estado"] ?? "") . "\n";
         $whois .= "Registrant Country: " . ($contact["ubicacion"] ?? "") . "\n";
-        $whois .= "Registrant Phone: " . ($contact["telefono"] ?? "") . "\n";
-        $whois .= "Registrant Email: " . ($contact["email"] ?? "") . "\n";
       }
     }
 

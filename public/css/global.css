@@ -377,6 +377,7 @@ footer {
 .primary-button:disabled {
   background: var(--surface-primary-button-disabled);
   cursor: not-allowed;
+  transition-duration: 0ms;
 }
 
 .primary-button-label {

@@ -241,12 +241,18 @@ class Lookup
       ["updatedDate", "updatedDateISO8601", "updatedAgo", "updatedAgoSeconds"],
     ];
 
-    foreach ($dateGroups as [$date, $dateISO8601, $relativeText, $relativeSeconds]) {
-      if ($rdapParser->$dateISO8601 !== null && $rdapParser->$dateISO8601 !== "") {
-        $this->parser->$date = $rdapParser->$date;
-        $this->parser->$dateISO8601 = $rdapParser->$dateISO8601;
-        $this->parser->$relativeText = $rdapParser->$relativeText;
-        $this->parser->$relativeSeconds = $rdapParser->$relativeSeconds;
+    foreach ($dateGroups as $dateGroup) {
+      [$date, $dateISO8601] = $dateGroup;
+
+      if (
+        $rdapParser->$date === "" ||
+        ($rdapParser->$dateISO8601 === null && $this->parser->$date !== "")
+      ) {
+        continue;
+      }
+
+      foreach ($dateGroup as $property) {
+        $this->parser->$property = $rdapParser->$property;
       }
     }
 
