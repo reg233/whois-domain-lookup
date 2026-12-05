@@ -5,8 +5,8 @@
 // Please pull this list from, and only from https://publicsuffix.org/list/public_suffix_list.dat,
 // rather than any other VCS sites. Pulling from any other URL is not guaranteed to be supported.
 
-// VERSION: 2026-12-02_10-00-59_UTC
-// COMMIT: bbe3e322e3f50c1dac7c7c9cff740fe2a319467f
+// VERSION: 2026-12-03_12-11-11_UTC
+// COMMIT: adbe358022d5d7024cbdfbbaa3c5e3f2ceac834c
 
 // Instructions on pulling and using this list can be found at https://publicsuffix.org/list/.
 
@@ -13921,10 +13921,6 @@ freshasite.com
 // Submitted by Daniel A. Maierhofer <vorstand@funkfeuer.at>
 wien.funkfeuer.at
 
-// FurryBox : https://www.furry.box
-// Submitted by Aether <furry@org.digital>
-xwx.me
-
 // FuseBase : https://thefusebase.com/
 // Submitted by FuseBase <contact@thefusebase.com>
 fusebase.site
@@ -14266,7 +14262,7 @@ hepforge.org
 // Hercules : https://hercules.app
 // Submitted by Brendan Falk <security@hercules.app>
 onhercules.app
-hercules-app.com
+*.hercules.cloud
 hercules-dev.com
 
 // here.now : https://here.now/
@@ -16249,6 +16245,7 @@ try-snowplow.com
 
 // Softr : https://www.softr.io/
 // Submitted by Softr Support <support@softr.io>
+mysoftr.app
 softr.app
 
 // Software Consulting Michal Zalewski : https://www.mafelo.com
@@ -16586,6 +16583,10 @@ clan.rip
 lima-city.rocks
 webspace.rocks
 lima.zone
+
+// TransFur.io : https://www.transfur.io
+// Submitted by Aether <furry@org.digital>
+xwx.me
 
 // TransIP : https://www.transip.nl
 // Submitted by Rory Breuk <rbreuk@transip.nl> and Cedric Dubois <cedric.dubois@team.blue>
