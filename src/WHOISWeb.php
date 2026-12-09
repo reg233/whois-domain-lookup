@@ -1103,12 +1103,7 @@ class WHOISWeb
   {
     $url = "https://nic.pa:8080/whois/$this->domain";
 
-    $options = [
-      CURLOPT_HTTPHEADER => [
-        "Accept-Language: en-US",
-        "Origin: https://nic.pa",
-      ],
-    ];
+    $options = [CURLOPT_HTTPHEADER => ["Accept-Language: en-US"]];
 
     $jsonText = $this->request($url, $options);
 
@@ -1377,15 +1372,8 @@ class WHOISWeb
       if ($rawText) {
         $raw = json_decode($rawText, true);
 
-        $issuedDate = $raw["issuedDate"] ?? null;
-        if ($issuedDate) {
-          $whois .= "Creation Date: " . $this->formatVNDate($issuedDate) . "\n";
-        }
-
-        $expiredDate = $raw["expiredDate"] ?? null;
-        if ($expiredDate) {
-          $whois .= "Registry Expiry Date: " . $this->formatVNDate($expiredDate) . "\n";
-        }
+        $whois .= "Creation Date: " . ($raw["issuedDate"] ?? "") . "\n";
+        $whois .= "Registry Expiry Date: " . ($raw["expiredDate"] ?? "") . "\n";
       } else {
         $whois .= "Creation Date: " . ($json["creationDate"] ?? "") . "\n";
         $whois .= "Registry Expiry Date: " . ($json["expirationDate"] ?? "") . "\n";
@@ -1404,45 +1392,5 @@ class WHOISWeb
     }
 
     return $whois;
-  }
-
-  /**
-   * @param array{
-   *   year?: int,
-   *   month?: int,
-   *   day?: int,
-   *   hour?: int,
-   *   minute?: int,
-   *   second?: int,
-   *   timezone?: int
-   * } $date
-   *
-   * @throws Exception
-   */
-  private function formatVNDate(array $date): string
-  {
-    $dateString = sprintf(
-      "%04d-%02d-%02d %02d:%02d:%02d",
-      $date["year"] ?? 1970,
-      $date["month"] ?? 1,
-      $date["day"] ?? 1,
-      $date["hour"] ?? 0,
-      $date["minute"] ?? 0,
-      $date["second"] ?? 0
-    );
-
-    $timezoneOffset = $date["timezone"] ?? 0;
-    $timezoneSign = $timezoneOffset < 0 ? "-" : "+";
-    $timezoneOffset = abs($timezoneOffset);
-
-    $offsetHours = intdiv($timezoneOffset, 60);
-    $offsetMinutes = $timezoneOffset % 60;
-
-    $timezone = sprintf("%s%02d:%02d", $timezoneSign, $offsetHours, $offsetMinutes);
-
-    $dateTime = new DateTime($dateString, new DateTimeZone($timezone));
-    $dateTime->setTimezone(new DateTimeZone("UTC"));
-
-    return $dateTime->format('Y-m-d\TH:i:s\Z');
   }
 }
