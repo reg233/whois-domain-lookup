@@ -93,7 +93,7 @@ ID,Name,Link,RDAP Base URL
 472,Dynadot Inc,http://www.dynadot.com,https://rdap.dynadot.com/
 474,IDC Frontier Inc.,http://do-reg.jp/,https://rdap.do-reg.net/rdap/
 600,Rebel Ltd,http://www.rebel.com,https://rdap.rebel.com/
-601,French Connexion SARL dba Domaine.fr,http://www.domaine.fr,https://secure.alliancenic.com/rdap/
+601,French Connexion SARL dba Domaine.fr,https://domaine.fr,https://secure.alliancenic.com/rdap/
 603,Inic GmbH,http://www.inic.ch,https://rdap.inic.ch/rdap/
 604,In2net Network Inc.,http://www.in2net.com,https://iregister.rdap.tucows.com/
 605,rockenstein AG,http://www.rockenstein.de,https://rdap.rockenstein.de/rdap/
