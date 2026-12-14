@@ -5,8 +5,8 @@
 // Please pull this list from, and only from https://publicsuffix.org/list/public_suffix_list.dat,
 // rather than any other VCS sites. Pulling from any other URL is not guaranteed to be supported.
 
-// VERSION: 2026-12-12_07-57-27_UTC
-// COMMIT: a4b91ffd4d06a87fe8044e33c551c58ebec5613f
+// VERSION: 2026-12-13_18-26-49_UTC
+// COMMIT: 52389f110536e0a394bb64e93ed532183506f2da
 
 // Instructions on pulling and using this list can be found at https://publicsuffix.org/list/.
 
@@ -13592,6 +13592,10 @@ twmail.org
 mymailer.com.tw
 url.tw
 
+// Ee.cd : https://nic.eecd.cc/
+// Submitted by Technarty Operations Team <support@ee.cd>
+ee.cd
+
 // EFM Networks (ipTIME) : https://iptime.com
 // Submitted by EFM Networks Development Team <server@iptime.com>
 ipdisk.co.kr
@@ -15517,7 +15521,6 @@ vpndns.net
 dynserv.org
 now-dns.org
 x443.pw
-ntdll.top
 freeddns.us
 
 // nsupdate.info : https://www.nsupdate.info/
