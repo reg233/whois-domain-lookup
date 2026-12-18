@@ -559,7 +559,7 @@ ID,Name,Link,RDAP Base URL
 1373,"DotArai Co., Ltd.",http://www.dotarai.com,https://rdap.dotarai.com/rdap/
 1375,Register.ca Inc.,http://www.register.ca,https://registerca.rdap.tucows.com/
 1376,Instra Corporation Pty Ltd.,http://www.instra.com,https://rdap.instra.com/
-1378,Hosteur SARL,https://rdap.hosteur.com,https://rdapsvc.rag-cloud.hosteur.com/
+1378,Hosteur SARL,https://rdap.hosteur.com,https://rdap.hosteur.com/
 1381,AFRIREGISTER S.A.,http://www.afriregister.com,https://rdap.afriregister.africa/
 1383,"Soluciones Corporativas IP, SL",https://www.dondominio.com,https://rdap.scip.es/
 1387,1API GmbH,http://1api.net,https://rdap.1api.net/
@@ -3321,10 +3321,10 @@ ID,Name,Link,RDAP Base URL
 4897,Nameverse Private Limited,https://www.nameverse.in,https://rdap.nameverse.in/
 4898,Immaterialism Limited,https://immateriali.sm,https://rdap.immateriali.sm/
 4899,SEAIONL INC (CERTPING),https://certping.com/,https://rdap.certping.com/
-4900,Hostmedia LLC,https://fcmkh.com,
+4900,Hostmedia LLC,https://fcmkh.com,https://rdap.whitessl.com/
 4901,Osr Digital Solutions Private Limited,https://osrdomainscom/,
 4902,SPACELAMA Korlátolt Felelősségű Társaság,https://spacelama.com/,
-4903,Dotto Pty Ltd,https://dotto.com/,
+4903,Dotto Pty Ltd,https://dotto.com/,https://rdap.dotto.com/
 4904,Budget Domains Ltd,http://bb-online.com,https://rdap.bb-online.com/
 4905,"Xiamen Nawang Information Co., Ltd.",https://nawang.com.cn,
 9995,Pre-Delegation Testing Registrar #1,,
