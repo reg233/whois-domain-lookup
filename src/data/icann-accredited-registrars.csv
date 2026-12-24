@@ -2747,7 +2747,7 @@ ID,Name,Link,RDAP Base URL
 4323,Freename Limited,https://freename.com,https://rdap.freename.com/
 4324,SH Online İletişim A.Ş.,http://sh.com.tr,https://rdap.sh.com.tr/
 4325,"A+ Hosting, Inc. DBA ServerPoint.com",http://serverpoint.com,https://rdap.serverpoint.com/rdap/
-4326,Unstoppable Domains Inc.,https://unstoppabledomains.com/,https://api.unstoppabledomains.com/rdap/
+4326,UnstoppableUS11 LLC,https://unstoppabledomains.com/,https://api.unstoppabledomains.com/rdap/
 4327,Suvan Net LLC,https://cp.alldomains.uz,https://rdap.alldomains.uz/
 4328,"Copernicus, Inc.",https://simple-domain.jp,https://rdap.simple-domain.jp/rdap/
 4329,NameCrane LLC,http://namecrane.com,https://rdap.namecrane.com/
@@ -3322,10 +3322,10 @@ ID,Name,Link,RDAP Base URL
 4898,Immaterialism Limited,https://immateriali.sm,https://rdap.immateriali.sm/
 4899,SEAIONL INC (CERTPING),https://certping.com/,https://rdap.certping.com/
 4900,Hostmedia LLC,https://fcmkh.com,https://rdap.whitessl.com/
-4901,Osr Digital Solutions Private Limited,https://osrdomainscom/,
-4902,SPACELAMA Korlátolt Felelősségű Társaság,https://spacelama.com/,
+4901,Osr Digital Solutions Private Limited,https://osrdomainscom/,https://rdap.osrdomains.com/
+4902,SPACELAMA Korlátolt Felelősségű Társaság,https://spacelama.com/,https://rdap.spacelama.com/
 4903,Dotto Pty Ltd,https://dotto.com/,https://rdap.dotto.com/
 4904,Budget Domains Ltd,http://bb-online.com,https://rdap.bb-online.com/
-4905,"Xiamen Nawang Information Co., Ltd.",https://nawang.com.cn,
+4905,"Xiamen Nawang Information Co., Ltd.",https://nawang.com.cn,https://rdap.nawang.com.cn/
 9995,Pre-Delegation Testing Registrar #1,,
 10007,Domain The Net Technologies Ltd.,http://www.domainthenet.com,https://rdap.domainthenet.com/rdap/
