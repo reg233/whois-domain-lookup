@@ -11,6 +11,6 @@ class ParserTG extends Parser
 
   protected function getNameServersRegExp(): string
   {
-    return $this->getBaseRegExp("name server \(db\)");
+    return $this->getBaseRegExp('name server \(db\)');
   }
 }

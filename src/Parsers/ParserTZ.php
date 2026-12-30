@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-class ParserTZ extends Parser
+class ParserTZ extends ParserCR
 {
-  protected string $timezone = "Africa/Dar_es_Salaam";
+  protected string $timezone = 'Africa/Dar_es_Salaam';
 }

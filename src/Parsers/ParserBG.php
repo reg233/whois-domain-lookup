@@ -6,12 +6,12 @@ class ParserBG extends Parser
 {
   protected function getStatus(?string $subject = null): array
   {
-    return $this->getStatusFromExplode(",");
+    return $this->getStatusFromExplode(',');
   }
 
   protected function getNameServersRegExp(): string
   {
-    return "/name server information:(.+?)(?=\n\n)/is";
+    return '/name server information:(.+?)(?=\n\n)/is';
   }
 
   protected function getNameServers(?string $subject = null): array

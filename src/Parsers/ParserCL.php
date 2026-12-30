@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 class ParserCL extends Parser
 {
-  protected string $timezone = "America/Santiago";
+  protected string $timezone = 'America/Santiago';
 
-  protected function getCreationDateISO8601(): ?string
+  protected function getISO8601(string $dateStr): ?string
   {
-    return $this->getISO8601(substr($this->creationDate, 0, 19));
-  }
+    $normalized = str_replace([' CLST', ' CLT'], '', $dateStr);
 
-  protected function getExpirationDateISO8601(): ?string
-  {
-    return $this->getISO8601(substr($this->expirationDate, 0, 19));
+    return parent::getISO8601($normalized);
   }
 }

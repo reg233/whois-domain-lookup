@@ -2,41 +2,29 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/utils/tls.php';
+
 class RDAP
 {
-  public string $domain;
-
-  public string $extension;
-
   /** @var array<string, string> */
   private array $servers;
 
-  private string $server;
+  private const SERVERS_IANA = __DIR__ . '/data/rdap-servers-iana.json';
 
-  private const SERVERS_IANA = __DIR__ . "/data/rdap-servers-iana.json";
+  private const SERVERS_EXTRA = __DIR__ . '/data/rdap-servers-extra.json';
 
-  private const SERVERS_EXTRA = __DIR__ . "/data/rdap-servers-extra.json";
+  public string $domain;
+
+  public string $extension;
 
   /**
    * @throws JsonException
    */
   public function __construct(string $domain, string $extension, ?string $extensionTop)
   {
-    $this->domain = $domain;
-    $this->extension = $extension;
-
     $this->servers = $this->getServers();
-
-    if (!empty($extensionTop) && !array_key_exists($extension, $this->servers)) {
-      $this->extension = $extensionTop;
-    }
-
-    $server = $_GET["rdap-server"] ?? "";
-    if ($server) {
-      $this->server = $server;
-    } else {
-      $this->server = $this->getServer();
-    }
+    $this->domain = $domain;
+    $this->extension = $extensionTop && empty($this->servers[$extension]) ? $extensionTop : $extension;
   }
 
   /**
@@ -48,40 +36,36 @@ class RDAP
   {
     $servers = [];
 
-    foreach ([self::SERVERS_IANA, self::SERVERS_EXTRA] as $file) {
-      if (($jsonText = @file_get_contents($file)) === false) {
-        continue;
-      }
-
-      $json = json_decode($jsonText, true, flags: JSON_THROW_ON_ERROR);
-
-      if ($file === self::SERVERS_IANA) {
-        foreach ($json["services"] as $service) {
-          $tlds = $service[0];
-          $server = $service[1][0];
-
-          foreach ($tlds as $tld) {
-            $servers[$tld] = $server;
-          }
-        }
-      } else {
-        $servers = array_merge($servers, $json);
+    foreach ($this->loadJson(self::SERVERS_IANA)['services'] ?? [] as [$tlds, $urls]) {
+      foreach ($tlds as $tld) {
+        $servers[$tld] = $urls[0];
       }
     }
 
-    return $servers;
+    return array_merge($servers, $this->loadJson(self::SERVERS_EXTRA));
+  }
+
+  /**
+   * @return array<string, mixed>
+   *
+   * @throws JsonException
+   */
+  private function loadJson(string $file): array
+  {
+    $jsonText = @file_get_contents($file);
+
+    return $jsonText === false ? [] : json_decode($jsonText, true, flags: JSON_THROW_ON_ERROR);
   }
 
   private function getServer(): string
   {
-    if ($this->extension === "iana") {
-      return "https://rdap.iana.org/";
+    if ($this->extension === 'iana') {
+      return 'https://rdap.iana.org';
     }
 
-    $extension = idn_to_ascii($this->extension) ?: $this->extension;
-    $server = $this->servers[$extension] ?? "";
+    $server = $this->servers[$this->extension] ?? '';
 
-    if (empty($server)) {
+    if (!$server) {
       throw new NoServerFoundException("No RDAP server found for '$this->domain'.");
     }
 
@@ -91,23 +75,27 @@ class RDAP
   /** @return array{0:int, 1:string} */
   public function getData(): array
   {
-    $server = rtrim($this->server, "/");
-    $domain = idn_to_ascii($this->domain) ?: $this->domain;
+    $domain = toAscii($this->domain);
+
+    $customServer = $_GET['rdap-server'] ?? '';
+    $customServer = is_string($customServer) ? trim($customServer) : '';
+
+    $server = rtrim($customServer ?: $this->getServer(), '/');
 
     $ch = curl_init("$server/domain/$domain");
 
     $defaultOptions = [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_FOLLOWLOCATION => true,
-      CURLOPT_CONNECTTIMEOUT => 10,
       CURLOPT_TIMEOUT => 10,
+      CURLOPT_HTTPHEADER => ['Accept: application/rdap+json, application/json'],
       CURLOPT_USERAGENT => USER_AGENT,
     ];
 
-    curl_setopt_array($ch, array_replace($defaultOptions, getServerCurlOptions($server)));
+    curl_setopt_array($ch, array_replace($defaultOptions, getTlsCurlOptions($server)));
 
     $response = curl_exec($ch);
-    if (is_bool($response)) {
+    if ($response === false) {
       $error = curl_error($ch);
       throw new RuntimeException("RDAP lookup failed for '$this->domain': $error.");
     }
@@ -115,8 +103,8 @@ class RDAP
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
     $contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-    if (!is_string($contentType) || !preg_match("/^application\/(rdap\+)?json/i", $contentType)) {
-      $response = "";
+    if (!is_string($contentType) || !preg_match('#^application/(rdap\+)?json#i', $contentType)) {
+      $response = '';
     }
 
     return [$code, $response];

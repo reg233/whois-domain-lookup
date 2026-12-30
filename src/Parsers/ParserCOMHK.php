@@ -9,6 +9,6 @@ class ParserCOMHK extends Parser
 {
   protected function getAvailableDate(): string
   {
-    return "";
+    return '';
   }
 }

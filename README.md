@@ -167,7 +167,6 @@ server {
 | `SITE_SHORT_TITLE` | Short title of the website | `RDAP` | `WHOIS` |
 | `SITE_DESCRIPTION` | Description of the website | `A simple WHOIS domain lookup website.` | `A simple WHOIS domain lookup website with strong TLD compatibility.` |
 | `SITE_PASSWORD` | Password of the website | `233` |  |
-| `BASE` | Base path, set when deploying under a subpath | `/whois/` | `/` |
 | `CUSTOM_HEAD` | Custom content to insert before `</head>` on the home page (e.g., styles or meta tags) | `<style>h1{color:red}</style>` |  |
 | `CUSTOM_SCRIPT` | Custom content to insert before `</body>` on the home page (e.g., JS scripts) | `<script>alert('Welcome')</script>` |  |
 | `CUSTOM_HEAD_LOGIN` | Custom content to insert before `</head>` on the login page (e.g., styles or meta tags) | `<style>h1{color:red}</style>` |  |

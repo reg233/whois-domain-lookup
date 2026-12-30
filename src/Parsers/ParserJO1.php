@@ -9,6 +9,6 @@ class ParserJO1 extends ParserJO
 {
   protected function getNameServersRegExp(): string
   {
-    return $this->getBaseRegExp("(?:primary|secondary) server\d{0,2}");
+    return $this->getBaseRegExp('(?:primary|secondary) server\d{0,2}');
   }
 }

@@ -8,11 +8,11 @@ class ParserSI extends Parser
   {
     // Conflict with .nu and .se extension
     // si.si
-    return "/is forbidden/i";
+    return '/is forbidden/i';
   }
 
   protected function getStatus(?string $subject = null): array
   {
-    return $this->getStatusFromExplode(",");
+    return $this->getStatusFromExplode(',');
   }
 }

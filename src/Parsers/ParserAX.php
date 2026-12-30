@@ -6,6 +6,6 @@ class ParserAX extends Parser
 {
   protected function getRegistrarURLRegExp(): string
   {
-    return $this->getBaseRegExp("www");
+    return $this->getBaseRegExp('www');
   }
 }

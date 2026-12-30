@@ -15,7 +15,7 @@ mkdir -p assets
     hash=$(md5sum "$file" | cut -c1-8)
     target="assets/${name%.*}.$hash.${name##*.}"
     cp "$file" "$target"
-    printf '  "%s" => "%s",\n' "$file" "$target"
+    printf '  "/%s" => "/%s",\n' "$file" "$target"
   done
   echo '];'
 } > assets/manifest.php

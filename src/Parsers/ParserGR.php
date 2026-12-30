@@ -7,21 +7,21 @@ class ParserGR extends Parser
   protected function getReservedRegExp(): string
   {
     // gr.gr
-    return "/not acceptable/i";
+    return '/not acceptable/i';
   }
 
   protected function getUnregisteredRegExp(): string
   {
-    return "/can be provisioned/i";
+    return '/can be provisioned/i';
   }
 
   protected function getRegistrarRegExp(): string
   {
-    return $this->getBaseRegExp("name");
+    return $this->getBaseRegExp('name');
   }
 
   protected function getRegistrarURLRegExp(): string
   {
-    return $this->getBaseRegExp("website");
+    return $this->getBaseRegExp('website');
   }
 }

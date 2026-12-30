@@ -6,16 +6,16 @@ class ParserCU extends Parser
 {
   protected function getUnregistered(): bool
   {
-    return str_starts_with($this->data, "Existe(n) 0 dominio(s)");
+    return str_starts_with($this->whoisData, 'Existe(n) 0 dominio(s)');
   }
 
   protected function getDomainRegExp(): string
   {
-    return $this->getBaseRegExp("dominio");
+    return $this->getBaseRegExp('dominio');
   }
 
   protected function getNameServersRegExp(): string
   {
-    return $this->getBaseRegExp("dns (?:primario|secundario)\nnombre");
+    return $this->getBaseRegExp('dns (?:primario|secundario)\nnombre');
   }
 }

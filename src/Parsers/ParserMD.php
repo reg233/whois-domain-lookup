@@ -6,11 +6,11 @@ class ParserMD extends Parser
 {
   protected function getExpirationDateRegExp(): string
   {
-    return $this->getBaseRegExp("expire[sd] on");
+    return $this->getBaseRegExp('expire[sd] on');
   }
 
   protected function getStatus(?string $subject = null): array
   {
-    return $this->getStatusFromExplode(" ");
+    return $this->getStatusFromExplode(' ');
   }
 }

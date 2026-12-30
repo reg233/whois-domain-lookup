@@ -4,23 +4,24 @@ declare(strict_types=1);
 
 class ParserKZ extends Parser
 {
-  protected function getCreationDateISO8601(): ?string
-  {
-    return $this->getISO8601(str_replace(["(", ")"], "", $this->creationDate));
-  }
-
-  protected function getUpdatedDateISO8601(): ?string
-  {
-    return $this->getISO8601(str_replace(["(", ")"], "", $this->updatedDate));
-  }
-
   protected function getStatusRegExp(): string
   {
-    return "/domain status\.+:(.+?)(?=\n\S)/is";
+    return '/domain status\.+:(.+?)(?=\n\S)/is';
   }
 
   protected function getStatus(?string $subject = null): array
   {
-    return $this->getStatusFromExplode("\n", " ");
+    return $this->getStatusFromExplode('.', ' ');
+  }
+
+  protected function getISO8601(string $dateStr): ?string
+  {
+    $normalized = preg_replace_callback(
+      '/ \(GMT([+-])(\d{1,2}):(\d{2})\)/',
+      fn($m) => sprintf('%s%02d:%s', $m[1], $m[2], $m[3]),
+      $dateStr,
+    );
+
+    return parent::getISO8601($normalized);
   }
 }

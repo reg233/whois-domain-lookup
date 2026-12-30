@@ -167,7 +167,6 @@ server {
 | `SITE_SHORT_TITLE` | 网站的短标题 | `RDAP` | `WHOIS` |
 | `SITE_DESCRIPTION` | 网站的描述 | `A simple WHOIS domain lookup website.` | `A simple WHOIS domain lookup website with strong TLD compatibility.` |
 | `SITE_PASSWORD` | 网站的密码 | `233` |  |
-| `BASE` | 基础路径，子路径部署时设置 | `/whois/` | `/` |
 | `CUSTOM_HEAD` | 插入到首页中 `</head>` 之前的自定义内容（如样式或元标签） | `<style>h1{color:red}</style>` |  |
 | `CUSTOM_SCRIPT` | 插入到首页中 `</body>` 之前的自定义内容（如 JS 脚本） | `<script>alert('Welcome')</script>` |  |
 | `CUSTOM_HEAD_LOGIN` | 插入到登录页中 `</head>` 之前的自定义内容（如样式或元标签） | `<style>h1{color:red}</style>` |  |

@@ -60,7 +60,7 @@ form {
   background-color: var(--surface-toggle-active);
 }
 
-.toggle[aria-active="true"] {
+.toggle[aria-pressed="true"] {
   color: var(--text-toggle-active);
 }
 
@@ -75,7 +75,7 @@ form {
   transition-timing-function: ease;
 }
 
-.toggle[aria-active="true"] .toggle-indicator {
+.toggle[aria-pressed="true"] .toggle-indicator {
   background-color: var(--surface-toggle-indicator-active);
   color: var(--text-toggle-active);
 }
@@ -267,6 +267,7 @@ dialog {
   max-height: calc(
     100% - 6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
   );
+  overscroll-behavior: contain;
   width: min(
     48rem,
     calc(100% - 3rem - env(safe-area-inset-left) - env(safe-area-inset-right))
@@ -629,17 +630,5 @@ code {
 
   .input-box {
     grid-column: auto;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  html,
-  body {
-    height: 100%;
-    overflow: auto;
-  }
-
-  body {
-    scrollbar-gutter: stable both-edges;
   }
 }

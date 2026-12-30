@@ -49,8 +49,8 @@ jobs:
                 ((i++))
               done
 
-              sed -i "s/^const VERSION = \".*\";$/const VERSION = \"${tag}\";/" config/version.php
-              git add config/version.php
+              sed -i "s/^const VERSION = '.*';$/const VERSION = '${tag}';/" src/footer.php
+              git add src/footer.php
             fi
 
             git config user.name "github-actions[bot]"

@@ -1,6 +1,3 @@
-const form = document.getElementById("form");
-const oldFormData = Object.fromEntries(new FormData(form).entries());
-
 window.addEventListener("DOMContentLoaded", () => {
   const domainElement = document.getElementById("domain");
   const domainClearElement = document.getElementById("domain-clear");
@@ -55,17 +52,17 @@ window.addEventListener("DOMContentLoaded", () => {
 
   toggles.forEach((toggle, index) => {
     toggle.addEventListener("click", () => {
-      const active = toggle.getAttribute("aria-active") === "true";
+      const active = toggle.getAttribute("aria-pressed") === "true";
       const nextActive = `${!active}`;
 
-      toggle.setAttribute("aria-active", nextActive);
+      toggle.setAttribute("aria-pressed", nextActive);
       inputs[index].value = nextActive === "true" ? "1" : "0";
     });
   });
 
-  if (oldFormData.domain) {
+  if (domainElement.value) {
     toggles.forEach((toggle) => {
-      const active = toggle.getAttribute("aria-active") === "true";
+      const active = toggle.getAttribute("aria-pressed") === "true";
       localStorage.setItem(toggle.id, `${+active}`);
     });
   } else {
@@ -74,23 +71,26 @@ window.addEventListener("DOMContentLoaded", () => {
 
     toggles.forEach((toggle, index) => {
       if (!+whoisValue && !+rdapValue) {
-        toggle.setAttribute("aria-active", "true");
+        toggle.setAttribute("aria-pressed", "true");
         inputs[index].value = "1";
       } else {
         const active = `${!!+localStorage.getItem(toggle.id)}`;
 
-        toggle.setAttribute("aria-active", active);
+        toggle.setAttribute("aria-pressed", active);
         inputs[index].value = active === "true" ? "1" : "0";
       }
     });
   }
 
+  const form = document.getElementById("form");
   const searchButton = document.getElementById("search-button");
 
   form.addEventListener("submit", () => {
     searchButton.disabled = true;
     searchButton.dataset.loading = "true";
   });
+
+  const oldFormData = Object.fromEntries(new FormData(form).entries());
 
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) {
@@ -121,12 +121,12 @@ window.addEventListener("DOMContentLoaded", () => {
       }
 
       if (inputWHOIS.value !== whois) {
-        toggleWHOIS.setAttribute("aria-active", `${whois === "1"}`);
+        toggleWHOIS.setAttribute("aria-pressed", `${whois === "1"}`);
         inputWHOIS.value = whois;
       }
 
       if (inputRDAP.value !== rdap) {
-        toggleRDAP.setAttribute("aria-active", `${rdap === "1"}`);
+        toggleRDAP.setAttribute("aria-pressed", `${rdap === "1"}`);
         inputRDAP.value = rdap;
       }
 
@@ -139,11 +139,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const backToTop = document.getElementById("back-to-top");
   backToTop.addEventListener("click", () => {
-    const body = document.body;
-    const bodyStyle = window.getComputedStyle(body);
-    const scrollElement = bodyStyle.overflow === "auto" ? body : window;
-
-    scrollElement.scrollTo({ behavior: "smooth", top: 0 });
+    window.scrollTo({ behavior: "smooth", top: 0 });
   });
 
   const messageElement = document.getElementById("message");

@@ -7,20 +7,20 @@ declare(strict_types=1);
  */
 class ParserPLCO extends Parser
 {
-  protected ?string $dateFormat = "Y.m.d H:i:s";
+  protected ?string $dateFormat = 'Y.m.d H:i:s';
 
   protected function getDomainRegExp(): string
   {
-    return $this->getBaseRegExp("name");
+    return $this->getBaseRegExp('name');
   }
 
   protected function getUpdatedDateRegExp(): string
   {
-    return $this->getBaseRegExp("lastmod");
+    return $this->getBaseRegExp('lastmod');
   }
 
   protected function getNameServersRegExp(): string
   {
-    return $this->getBaseRegExp("ns");
+    return $this->getBaseRegExp('ns');
   }
 }

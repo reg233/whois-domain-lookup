@@ -6,11 +6,11 @@ class ParserMX extends Parser
 {
   protected function getRegistrarURLRegExp(): string
   {
-    return $this->getBaseRegExp("url");
+    return $this->getBaseRegExp('url');
   }
 
   protected function getNameServersRegExp(): string
   {
-    return $this->getBaseRegExp("dns");
+    return $this->getBaseRegExp('dns');
   }
 }

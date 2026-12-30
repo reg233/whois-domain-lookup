@@ -6,6 +6,6 @@ class ParserTM extends Parser
 {
   protected function getNameServersRegExp(): string
   {
-    return $this->getBaseRegExp("ns \d");
+    return $this->getBaseRegExp('ns \d');
   }
 }

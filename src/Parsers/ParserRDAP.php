@@ -4,36 +4,43 @@ declare(strict_types=1);
 
 class ParserRDAP extends Parser
 {
+  private int $code;
+  private string $extension;
+
   /** @var array<string, mixed> */
-  private array $json;
+  private array $rdap = [];
 
-  /** @noinspection PhpMissingParentConstructorInspection */
-  public function __construct(string $extension, int $code, string $data)
+  public function __construct(string $data, int $code, string $extension)
   {
-    $this->extension = $extension;
+    parent::__construct('');
     $this->rdapData = $data;
+    $this->code = $code;
+    $this->extension = $extension;
+  }
 
-    $this->rateLimited = $code === 429;
+  public function parse(): static
+  {
+    $this->rateLimited = $this->code === 429;
     if ($this->rateLimited) {
-      return;
+      return $this;
     }
 
-    $json = json_decode($data, true);
-    $this->json = is_array($json) ? $json : [];
+    $rdap = json_decode($this->rdapData, true);
+    $this->rdap = is_array($rdap) ? $rdap : [];
 
     $this->reserved = $this->getReserved();
     if ($this->reserved) {
-      return;
+      return $this;
     }
 
-    $this->registered = $code !== 404;
+    $this->registered = $this->code !== 404;
     if (!$this->registered) {
-      return;
+      return $this;
     }
 
-    if (empty($this->rdapData)) {
+    if (!$this->rdapData) {
       $this->unknown = true;
-      return;
+      return $this;
     }
 
     $this->domain = $this->getDomain();
@@ -47,65 +54,56 @@ class ParserRDAP extends Parser
     $this->setDates();
 
     $this->status = $this->getStatus();
-    $this->formatStatus();
 
     $this->nameServers = $this->getNameServers();
     $this->dnssecSigned = $this->getDNSSECSigned();
 
-    $this->createdAgo = $this->getDateDiffText($this->creationDateISO8601, "now");
-    $this->createdAgoSeconds = $this->getDateDiffSeconds($this->creationDateISO8601, "now");
-    $this->expiresIn = $this->getDateDiffText("now", $this->expirationDateISO8601);
-    $this->expiresInSeconds = $this->getDateDiffSeconds("now", $this->expirationDateISO8601);
-    $this->updatedAgo = $this->getDateDiffText($this->updatedDateISO8601, "now");
-    $this->updatedAgoSeconds = $this->getDateDiffSeconds($this->updatedDateISO8601, "now");
-
-    $this->gracePeriod = $this->hasAnyStatusText(self::GRACE_PERIOD_STATUS_TEXTS);
-    $this->redemptionPeriod = $this->hasAnyStatusText(self::REDEMPTION_PERIOD_STATUS_TEXTS);
-    $this->pendingDelete = $this->hasAnyStatusText(self::PENDING_DELETE_STATUS_TEXTS);
-    $this->hold = $this->hasAnyStatusText(self::HOLD_STATUS_TEXTS);
-    $this->inactive = $this->hasAnyStatusText(self::INACTIVE_STATUS_TEXTS);
+    $this->formatStatus();
+    $this->gracePeriod = $this->hasStatus('gracePeriod');
+    $this->redemptionPeriod = $this->hasStatus('redemptionPeriod');
+    $this->pendingDelete = $this->hasStatus('pendingDelete');
+    $this->hold = $this->hasStatus('hold');
+    $this->inactive = $this->hasStatus('inactive');
 
     $this->unknown = $this->getUnknown();
     if ($this->unknown) {
       $this->registered = false;
     }
+
+    return $this;
   }
+
+  private const RESERVED_PATTERNS = [
+    // domain.bh, xxx.dm, in.in, www.iq, kw.kw, ky.ky, xxx.my, com.no, co.pw
+    'is not available',
+    // ca.ca, xxx.sg
+    'has usage restrictions',
+    // xn--3e0b707e.xn--3e0b707e
+    'name is restricted',
+  ];
 
   protected function getReserved(): bool
   {
     // aa.af, xxx.as, bw.bw, email.cm, cv.cv, fuck.cx, 233.ec, xxx.gn, gy.gy, fuck.hn, fuck.ht
     // fuck.ki, ac.kn, 233.ly, mg.mg, xxx.mr, xxx.ms, fuck.nf, 233.ng, xxx.rw, fuck.sb, a.so, ss.ss
     // fuck.tl, a.vi
-    if (isset($this->json["variants"])) {
-      foreach ($this->json["variants"] as $variant) {
-        if (
-          isset($variant["relations"]) &&
-          in_array("RESTRICTED_REGISTRATION", $variant["relations"], true)
-        ) {
-          return true;
-        }
+    foreach ($this->rdap['variants'] ?? [] as $variant) {
+      if (in_array('RESTRICTED_REGISTRATION', $variant['relations'] ?? [], true)) {
+        return true;
       }
     }
 
     // The description of sr extension is a string
-    if (isset($this->json["description"]) && is_array($this->json["description"])) {
-      foreach ($this->json["description"] as $desc) {
-        $keywords = [
-          // domain.bh, xxx.dm, in.in, www.iq, ky.ky, xxx.my, com.no, co.pw
-          "is not available",
-          // ca.ca, xxx.sg
-          "has usage restrictions",
-          // xn--3e0b707e.xn--3e0b707e
-          "name is restricted",
-        ];
-        if (preg_match("/" . implode("|", $keywords) . "/i", $desc)) {
+    if (is_array($this->rdap['description'] ?? null)) {
+      foreach ($this->rdap['description'] as $desc) {
+        if (preg_match('/' . implode('|', self::RESERVED_PATTERNS) . '/i', $desc)) {
           return true;
         }
       }
     }
 
     // iana.ye
-    if (isset($this->json["error"]) && $this->json["error"] === "Domain name is reserved or restricted") {
+    if (($this->rdap['error'] ?? null) === 'Domain name is reserved or restricted') {
       return true;
     }
 
@@ -114,221 +112,198 @@ class ParserRDAP extends Parser
 
   protected function getDomain(): string
   {
-    if (empty($this->json["ldhName"])) {
-      return "";
-    }
-
     // The ldhName of et extension ends with a dot
-    $domain = strtolower(rtrim($this->json["ldhName"], "."));
-
-    return idn_to_utf8($domain) ?: $domain;
+    return toUnicode(rtrim($this->rdap['ldhName'] ?? '', '.'));
   }
 
   private function setLinks(): void
   {
-    if (!isset($this->json["links"])) {
-      return;
-    }
+    foreach ($this->rdap['links'] ?? [] as $link) {
+      $href = $link['href'] ?? '';
+      $rel = $link['rel'] ?? '';
+      $title = $link['title'] ?? '';
 
-    foreach ($this->json["links"] as $link) {
-      $href = $link["href"] ?? "";
-      $rel = $link["rel"] ?? "";
-      $title = $link["title"] ?? "";
+      if (!$href || !$rel) {
+        continue;
+      }
 
-      if ($href && $rel) {
-        if ($this->extension === "iana") {
-          if ($rel === "related" && $title === "Registration URL") {
-            $this->registryWebsite = $href;
-          } elseif ($rel === "alternate" && $title === "RDAP Server") {
-            $this->registryRDAPServer = $href;
-          }
-        } elseif ($rel === "related") {
-          $this->registrarRDAPServer = explode("/domain/", $href)[0];
+      if ($this->extension === 'iana') {
+        if ($rel === 'related' && $title === 'Registration URL') {
+          $this->registryWebsite = $href;
+        } elseif ($rel === 'alternate' && $title === 'RDAP Server') {
+          $this->registryRDAPServer = $href;
         }
+      } elseif ($rel === 'related') {
+        $this->registrarRDAPServer = explode('/domain/', $href)[0];
       }
     }
   }
 
   protected function getRegistryWHOISServer(): string
   {
-    return $this->json["port43"] ?? "";
+    return $this->rdap['port43'] ?? '';
   }
+
+  private const REGISTRAR_LINK_TITLES = [
+    "Registrar's Website",
+    // za
+    'Registrar URL',
+  ];
 
   private function setRegistrarInfo(): void
   {
-    if (empty($this->json["entities"])) {
+    $entity = null;
+
+    foreach ($this->rdap['entities'] ?? [] as $item) {
+      if (in_array('registrar', $item['roles'] ?? [], true)) {
+        $entity = $item;
+        break;
+      }
+    }
+
+    if (!$entity) {
       return;
     }
 
-    foreach ($this->json["entities"] as $entity) {
-      $roles = $entity["roles"] ?? [];
-
-      if (
-        (is_array($roles) && in_array("registrar", $roles, true)) ||
-        ($roles === "registrar") // kg
-      ) {
-        if (isset($entity["vcardArray"][1])) {
-          foreach ($entity["vcardArray"][1] as $vcard) {
-            switch ($vcard[0]) {
-              case "fn":
-              case "org":
-                if (!$this->registrar) {
-                  $this->registrar = $vcard[3];
-                }
-                break;
-              case "url":
-                $this->registrarURL = $this->formatURL($vcard[3]);
-                break;
+    if (!empty($entity['vcardArray'][1])) {
+      foreach ($entity['vcardArray'][1] as $vcard) {
+        switch ($vcard[0]) {
+          case 'fn':
+          case 'org':
+            if (!$this->registrar) {
+              $this->registrar = $vcard[3];
             }
-          }
-        } elseif (isset($entity["entities"])) {
-          // as, bw, kn, mg, ml, pg, sd, td, zm
-          foreach ($entity["entities"] as $subEntity) {
-            if (
-              isset($subEntity["roles"]) &&
-              in_array("abuse", $subEntity["roles"], true) &&
-              isset($subEntity["vcardArray"][1])
-            ) {
-              foreach ($subEntity["vcardArray"][1] as $vcard) {
-                if ($vcard[0] === "fn") {
-                  $this->registrar = $vcard[3];
-                }
-              }
-
-              break;
-            }
-          }
-        } elseif (!empty($entity["jscontact_card"])) {
-          // kr
-          $this->registrar = $entity["jscontact_card"]["name"]["full"] ?? "";
-          $this->registrarURL = $this->formatURL($entity["jscontact_card"]["links"]["url"]["uri"] ?? "");
-        } elseif (!empty($entity["handle"])) {
-          // ar, cr, cz, tz, ve, ws
-          // The type of the handle field for xn--fz7h.ws is int
-          $this->registrar = (string)$entity["handle"];
+            break;
+          case 'url':
+            $this->registrarURL = $this->formatUrl($vcard[3]);
+            break;
         }
+      }
+    } elseif (!empty($entity['entities'])) {
+      // as, bw, kn, mg, ml, pg, sd, td, zm
+      $abuseEntity = null;
 
-        if (isset($entity["publicIds"])) {
-          foreach ($entity["publicIds"] as $publicId) {
-            if (
-              isset($publicId["type"]) &&
-              $publicId["type"] === "IANA Registrar ID" &&
-              !empty($publicId["identifier"])
-            ) {
-              // The type of the identifier field for xn--fz7h.ws is int
-              $this->registrarIANAId = (string)$publicId["identifier"];
-              break;
-            }
-          }
+      foreach ($entity['entities'] as $subEntity) {
+        if (in_array('abuse', $subEntity['roles'] ?? [], true)) {
+          $abuseEntity = $subEntity;
+          break;
         }
+      }
 
-        // The registrar of the ws extension has the same value as the registrarIANAId
-        if (
-          $this->registrar &&
-          $this->registrarIANAId &&
-          $this->registrar === $this->registrarIANAId
-        ) {
-          $this->registrar = "";
+      foreach ($abuseEntity['vcardArray'][1] ?? [] as $vcard) {
+        if ($vcard[0] === 'fn') {
+          $this->registrar = $vcard[3];
+          break;
         }
+      }
+    } elseif (!empty($entity['jscontact_card'])) {
+      // kr
+      $this->registrar = $entity['jscontact_card']['name']['full'] ?? '';
+      $this->registrarURL = $this->formatUrl($entity['jscontact_card']['links']['url']['uri'] ?? '');
+    } elseif (!empty($entity['handle'])) {
+      // ar, cr, cz, tz, ve, ws
+      // The type of the handle field for xn--fz7h.ws is int
+      $this->registrar = (string)$entity['handle'];
+    }
 
-        if (!$this->registrarURL) {
-          if (isset($entity["links"])) {
-            foreach ($entity["links"] as $link) {
-              if (
-                isset($link["title"]) &&
-                $link["title"] === "Registrar's Website" &&
-                !empty($link["href"])
-              ) {
-                $this->registrarURL = $this->formatURL($link["href"]);
-                break;
-              }
-            }
-          } elseif (!empty($entity["url"])) {
-            // ch, li
-            $this->registrarURL = $this->formatURL($entity["url"]);
-          }
-        }
-
+    foreach ($entity['publicIds'] ?? [] as $publicId) {
+      if (($publicId['type'] ?? null) === 'IANA Registrar ID') {
+        // The type of the identifier field for xn--fz7h.ws is int
+        $this->registrarIANAId = (string)($publicId['identifier'] ?? '');
         break;
+      }
+    }
+
+    // The registrar of the ws extension has the same value as the registrarIANAId
+    if ($this->registrar && $this->registrar === $this->registrarIANAId) {
+      $this->registrar = '';
+    }
+
+    if (!$this->registrarURL) {
+      $link = null;
+
+      foreach ($entity['links'] ?? [] as $item) {
+        if (in_array($item['title'] ?? null, self::REGISTRAR_LINK_TITLES, true)) {
+          $link = $item;
+          break;
+        }
+      }
+
+      if (!empty($link['href'])) {
+        $this->registrarURL = $this->formatUrl($link['href']);
+      } elseif (!empty($entity['url'])) {
+        // ch, li
+        $this->registrarURL = $this->formatUrl($entity['url']);
       }
     }
   }
 
-  private function formatURL(string $url): string
+  private function formatUrl(string $url): string
   {
-    if ($url) {
-      return preg_match("#^https?://#i", $url) ? $url : "http://$url";
-    }
-
-    return "";
+    return $url ? (preg_match('#^https?://#i', $url) ? $url : "http://$url") : '';
   }
-
-  protected const EXPIRATION_DATE_KEYWORDS = [
-    "expiration",
-    "registrar expiration",
-    // is
-    "soft expiration",
-    // kg
-    "record expires",
-  ];
 
   private function setDates(): void
   {
-    if (empty($this->json["events"])) {
-      return;
-    }
+    $now = gmdate('Y-m-d\TH:i:s\Z');
 
-    foreach ($this->json["events"] as $event) {
-      if (isset($event["eventAction"]) && !empty($event["eventDate"])) {
-        $action = strtolower($event["eventAction"]);
-        if ($action === "registration") {
-          $this->creationDate = $event["eventDate"];
+    foreach ($this->rdap['events'] ?? [] as $event) {
+      if (empty($event['eventAction']) || empty($event['eventDate'])) {
+        continue;
+      }
+
+      switch ($event['eventAction']) {
+        case 'registration':
+          $this->creationDate = $event['eventDate'];
           $this->creationDateISO8601 = $this->getCreationDateISO8601();
-        } elseif (in_array($action, self::EXPIRATION_DATE_KEYWORDS, true)) {
-          $this->expirationDate = $event["eventDate"];
+          $this->createdAgo = $this->getDateDiffText($this->creationDateISO8601, $now);
+          $this->createdAgoSeconds = $this->getDateDiffSeconds($this->creationDateISO8601, $now);
+          break;
+        case 'expiration':
+        case 'registrar expiration':
+        case 'soft expiration': // is
+          $this->expirationDate = $event['eventDate'];
           $this->expirationDateISO8601 = $this->getExpirationDateISO8601();
-        } elseif ($action === "last changed") {
-          $this->updatedDate = $event["eventDate"];
+          $this->expiresIn = $this->getDateDiffText($now, $this->expirationDateISO8601);
+          $this->expiresInSeconds = $this->getDateDiffSeconds($now, $this->expirationDateISO8601);
+          break;
+        case 'last changed':
+          $this->updatedDate = $event['eventDate'];
           $this->updatedDateISO8601 = $this->getUpdatedDateISO8601();
-        }
+          $this->updatedAgo = $this->getDateDiffText($this->updatedDateISO8601, $now);
+          $this->updatedAgoSeconds = $this->getDateDiffSeconds($this->updatedDateISO8601, $now);
+          break;
+        case 'ripn_free_date': // ru
+          $this->availableDate = $event['eventDate'];
+          $this->availableDateISO8601 = $this->getAvailableDateISO8601();
+          $this->availableIn = $this->getDateDiffText($now, $this->availableDateISO8601);
+          $this->availableInSeconds = $this->getDateDiffSeconds($now, $this->availableDateISO8601);
+          break;
       }
     }
   }
 
   protected function getStatus(?string $subject = null): array
   {
-    if (empty($this->json["status"])) {
-      return [];
-    }
+    // ripn_state => ru
+    $status = $this->rdap['status'] ?? $this->rdap['ripn_state'] ?? [];
 
-    return array_map(
-      fn($item) => ["text" => $item, "url" => ""],
-      array_values(array_unique($this->json["status"])),
-    );
+    return array_map(fn($text) => ['text' => $text, 'url' => ''], array_values(array_unique($status)));
   }
 
   protected function getNameServers(?string $subject = null): array
   {
-    // The nameservers field key in the ws extension is nameServers
-    $nameServers = $this->json["nameservers"] ?? $this->json["nameServers"] ?? [];
+    // nameServers => ws
+    $nameServers = $this->rdap['nameservers'] ?? $this->rdap['nameServers'] ?? [];
 
-    return array_values(array_unique(array_map(
-      function ($item) {
-        $nameServer = strtolower(explode(" ", $item["ldhName"])[0]);
-
-        return idn_to_utf8($nameServer) ?: $nameServer;
-      },
+    return $this->uniqueList(array_map(
+      fn($ns) => toUnicode(rtrim(explode(' ', $ns['ldhName'] ?? '')[0], '.')),
       $nameServers,
-    )));
+    ));
   }
 
   protected function getDNSSECSigned(?string $subject = null): ?bool
   {
-    if (isset($this->json["secureDNS"]["delegationSigned"])) {
-      // The delegationSigned of kg extension is a bool string
-      return filter_var($this->json["secureDNS"]["delegationSigned"], FILTER_VALIDATE_BOOL);
-    }
-
-    return null;
+    return $this->rdap['secureDNS']['delegationSigned'] ?? null;
   }
 }

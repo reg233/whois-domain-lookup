@@ -9,33 +9,22 @@ use Pdp\Rules;
 class Lookup
 {
   public string $domain;
-
   public string $extension;
-
   private ?string $extensionTop = null;
 
-  /** @var list<'whois'|'rdap'> */
-  private array $dataSource;
-
   public ?string $whoisData = null;
-
   private ?Parser $whoisParser = null;
-
-  private string $whoisUnknown = "";
-
-  private string $whoisError = "";
+  private ?string $whoisNoServer = null;
+  private ?string $whoisError = null;
 
   public ?string $rdapData = null;
-
   private ?ParserRDAP $rdapParser = null;
-
-  private string $rdapUnknown = "";
-
-  private string $rdapError = "";
+  private ?string $rdapNoServer = null;
+  private ?string $rdapError = null;
 
   public Parser $parser;
 
-  private string $error = "";
+  public ?string $error = null;
 
   /**
    * @param list<'whois'|'rdap'> $dataSource
@@ -46,23 +35,68 @@ class Lookup
   public function __construct(string $domain, array $dataSource)
   {
     $this->parseDomain($domain);
-    $this->dataSource = $dataSource;
 
-    $useWHOIS = in_array("whois", $dataSource, true);
-    $useRDAP = in_array("rdap", $dataSource, true);
+    $onlyWHOIS = $dataSource === ['whois'];
+    $onlyRDAP = $dataSource === ['rdap'];
 
-    if ($useWHOIS) {
+    if (in_array('whois', $dataSource, true)) {
       $this->getWHOIS();
     }
-    if ($useRDAP) {
+    if (in_array('rdap', $dataSource, true)) {
       $this->getRDAP();
     }
-    if ($useWHOIS && $useRDAP) {
-      $this->merge();
+
+    $mergeError = null;
+
+    if ($onlyWHOIS) {
+      $this->parser = $this->whoisParser ?? $this->createFallbackParser();
+      if ($this->parser->domain) {
+        $this->domain = $this->parser->domain;
+      }
+    } elseif ($onlyRDAP) {
+      $this->parser = $this->rdapParser ?? $this->createFallbackParser();
+      if ($this->parser->domain) {
+        $this->domain = $this->parser->domain;
+      }
+    } else {
+      if ($this->whoisParser && $this->rdapParser) {
+        $this->mergeParser($this->whoisParser, $this->rdapParser);
+      } elseif ($this->whoisParser) {
+        $this->parser = $this->whoisParser;
+        $this->parser->rdapData = $this->rdapData ?? '';
+      } elseif ($this->rdapParser) {
+        $this->parser = $this->rdapParser;
+      } else {
+        $this->parser = $this->createFallbackParser();
+
+        if ($this->whoisNoServer && $this->rdapNoServer) {
+          $mergeError = "No WHOIS or RDAP server found for '$this->domain'.";
+        } elseif ($this->whoisError && $this->rdapError) {
+          $mergeError = "WHOIS and RDAP lookups failed for '$this->domain'.";
+        } else {
+          $mergeError = $this->whoisError ?: $this->rdapError;
+        }
+      }
     }
 
     if ($this->parser->registrarIANAId || $this->parser->registrar) {
       $this->setRegistrarInfoFromICANN();
+    }
+
+    if ($this->parser->rateLimited) {
+      $prefix = match (true) {
+        $onlyWHOIS => 'WHOIS lookup',
+        $onlyRDAP => 'RDAP lookup',
+        default => 'WHOIS and RDAP lookups',
+      };
+      $this->error = "$prefix failed for '$this->domain': temporarily unavailable due to rate limiting.";
+    } else {
+      $rawError = match (true) {
+        $onlyWHOIS => $this->whoisError ?: $this->whoisNoServer,
+        $onlyRDAP => $this->rdapError ?: $this->rdapNoServer,
+        default => $mergeError,
+      };
+      $this->error = $rawError ? rtrim($rawError, '.') . '.' : null;
     }
   }
 
@@ -72,26 +106,26 @@ class Lookup
    */
   private function parseDomain(string $domain): void
   {
-    $publicSuffixList = Rules::fromPath(__DIR__ . "/data/public-suffix-list.dat");
+    $publicSuffixList = Rules::fromPath(__DIR__ . '/data/public-suffix-list.dat');
     $domain = Domain::fromIDNA2008($domain)->toUnicode();
 
     try {
       $domainName = $publicSuffixList->getPrivateDomain($domain);
       $this->domain = $domainName->registrableDomain()->toString();
-      $this->extension = $domainName->suffix()->toString();
+      $this->extension = $domainName->suffix()->toAscii()->toString();
     } catch (Throwable) {
       try {
         $domainName = $publicSuffixList->getICANNDomain($domain);
         $this->domain = $domainName->registrableDomain()->toString();
-        $this->extension = $domainName->suffix()->toString();
-        $this->extensionTop = $domainName->domain()->label(0);
+        $this->extension = $domainName->suffix()->toAscii()->toString();
+        $this->extensionTop = $domainName->suffix()->toAscii()->domain()->label(0);
       } catch (Throwable $t) {
         if ($t->getMessage() === "The domain \"{$domain->toString()}\" can not contain a public suffix.") {
           $this->domain = $domain->toString();
-          $this->extension = "iana";
+          $this->extension = 'iana';
         } elseif ($t->getMessage() === "The public suffix and the domain name are identical `{$domain->toString()}`.") {
           $this->domain = $domain->toString();
-          $this->extension = $domain->label(0);
+          $this->extension = $domain->toAscii()->label(0) ?? '';
         } else {
           throw $t;
         }
@@ -106,27 +140,11 @@ class Lookup
       $data = $whois->getData();
 
       $this->whoisData = $data;
-
-      $parser = ParserFactory::create($whois->extension, $data);
-      if ($this->dataSource === ["whois"]) {
-        $this->parser = $parser;
-
-        if (!empty($this->parser->domain)) {
-          $this->domain = $this->parser->domain;
-        }
-      } else {
-        $this->whoisParser = $parser;
-      }
+      $this->whoisParser = ParserFactory::create($whois->extension, $data)->parse();
+    } catch (NoServerFoundException $t) {
+      $this->whoisNoServer = $t->getMessage();
     } catch (Throwable $t) {
-      if ($this->dataSource === ["whois"]) {
-        $this->parser = $this->fallbackParser();
-      }
-
-      if ($t instanceof NoServerFoundException) {
-        $this->whoisUnknown = $t->getMessage();
-      } else {
-        $this->whoisError = $t->getMessage();
-      }
+      $this->whoisError = $t->getMessage();
     }
   }
 
@@ -142,56 +160,21 @@ class Lookup
         throw new RuntimeException("RDAP lookup failed for '$this->domain': HTTP $code.");
       }
 
-      $parser = new ParserRDAP($rdap->extension, $code, $data);
-      if ($this->dataSource === ["rdap"]) {
-        $this->parser = $parser;
-
-        if (!empty($this->parser->domain)) {
-          $this->domain = $this->parser->domain;
-        }
-      } else {
-        $this->rdapParser = $parser;
-      }
+      $this->rdapParser = (new ParserRDAP($data, $code, $rdap->extension))->parse();
+    } catch (NoServerFoundException $t) {
+      $this->rdapNoServer = $t->getMessage();
     } catch (Throwable $t) {
-      if ($this->dataSource === ["rdap"]) {
-        $this->parser = $this->fallbackParser();
-      }
-
-      if ($t instanceof NoServerFoundException) {
-        $this->rdapUnknown = $t->getMessage();
-      } else {
-        $this->rdapError = $t->getMessage();
-      }
+      $this->rdapError = $t->getMessage();
     }
   }
 
-  private function fallbackParser(): Parser
+  private function createFallbackParser(): Parser
   {
-    $parser = new Parser("");
-    $parser->whoisData = $this->whoisData ?? "";
-    $parser->rdapData = $this->rdapData ?? "";
+    $parser = (new Parser(''))->parse();
+    $parser->whoisData = $this->whoisData ?? '';
+    $parser->rdapData = $this->rdapData ?? '';
 
     return $parser;
-  }
-
-  private function merge(): void
-  {
-    if ($this->whoisParser && $this->rdapParser) {
-      $this->mergeParser($this->whoisParser, $this->rdapParser);
-    } elseif ($this->whoisParser) {
-      $this->parser = $this->whoisParser;
-      $this->parser->rdapData = $this->rdapData ?? "";
-    } elseif ($this->rdapParser) {
-      $this->parser = $this->rdapParser;
-    } else {
-      $this->error = match (true) {
-        $this->whoisUnknown && $this->rdapUnknown => "No WHOIS or RDAP server found for '$this->domain'.",
-        $this->whoisError && $this->rdapError => "WHOIS and RDAP lookups failed for '$this->domain'.",
-        $this->whoisError !== "" => $this->whoisError,
-        default => $this->rdapError,
-      };
-      $this->parser = $this->fallbackParser();
-    }
   }
 
   private function mergeParser(Parser $whoisParser, ParserRDAP $rdapParser): void
@@ -219,34 +202,35 @@ class Lookup
     $this->parser->registered = true;
 
     $stringProperties = [
-      "domain",
-      "registryWebsite",
-      "registryWHOISServer",
-      "registryRDAPServer",
-      "registrar",
-      "registrarURL",
-      "registrarIANAId",
-      "registrarRDAPServer",
+      'domain',
+      'registryWebsite',
+      'registryWHOISServer',
+      'registryRDAPServer',
+      'registrar',
+      'registrarURL',
+      'registrarIANAId',
+      'registrarRDAPServer',
     ];
 
     foreach ($stringProperties as $property) {
-      if ($rdapParser->$property !== "") {
+      if ($rdapParser->$property !== '') {
         $this->parser->$property = $rdapParser->$property;
       }
     }
 
     $dateGroups = [
-      ["creationDate", "creationDateISO8601", "createdAgo", "createdAgoSeconds"],
-      ["expirationDate", "expirationDateISO8601", "expiresIn", "expiresInSeconds"],
-      ["updatedDate", "updatedDateISO8601", "updatedAgo", "updatedAgoSeconds"],
+      ['creationDate', 'creationDateISO8601', 'createdAgo', 'createdAgoSeconds'],
+      ['expirationDate', 'expirationDateISO8601', 'expiresIn', 'expiresInSeconds'],
+      ['updatedDate', 'updatedDateISO8601', 'updatedAgo', 'updatedAgoSeconds'],
+      ['availableDate', 'availableDateISO8601', 'availableIn', 'availableInSeconds'],
     ];
 
     foreach ($dateGroups as $dateGroup) {
       [$date, $dateISO8601] = $dateGroup;
 
       if (
-        $rdapParser->$date === "" ||
-        ($rdapParser->$dateISO8601 === null && $this->parser->$date !== "")
+        $rdapParser->$date === '' ||
+        ($rdapParser->$dateISO8601 === null && $this->parser->$date !== '')
       ) {
         continue;
       }
@@ -258,18 +242,11 @@ class Lookup
 
     if ($rdapParser->status) {
       $this->parser->status = $rdapParser->status;
-
-      $statusProperties = [
-        "gracePeriod",
-        "redemptionPeriod",
-        "pendingDelete",
-        "hold",
-        "inactive",
-      ];
-
-      foreach ($statusProperties as $property) {
-        $this->parser->$property = $rdapParser->$property;
-      }
+      $this->parser->gracePeriod = $rdapParser->gracePeriod;
+      $this->parser->redemptionPeriod = $rdapParser->redemptionPeriod;
+      $this->parser->pendingDelete = $rdapParser->pendingDelete;
+      $this->parser->hold = $rdapParser->hold;
+      $this->parser->inactive = $rdapParser->inactive;
     }
 
     if ($rdapParser->nameServers) {
@@ -288,27 +265,25 @@ class Lookup
 
   private function setRegistrarInfoFromICANN(): void
   {
-    $filename = __DIR__ . "/data/icann-accredited-registrars.csv";
+    $filename = __DIR__ . '/data/icann-accredited-registrars.csv';
 
-    if (($stream = @fopen($filename, "r")) === false) {
+    if (($stream = @fopen($filename, 'r')) === false) {
       return;
     }
 
     try {
-      if (fgetcsv($stream, escape: "") === false) {
+      if (fgetcsv($stream, escape: '') === false) {
         return;
       }
 
-      $registrar = strtolower($this->parser->registrar);
+      $rawId = $this->parser->registrarIANAId;
+      $rawName = strtolower($this->parser->registrar);
 
-      while (($row = fgetcsv($stream, escape: "")) !== false) {
-        $id = trim($row[0] ?? "");
-        $name = trim($row[1] ?? "");
+      while (($row = fgetcsv($stream, escape: '')) !== false) {
+        $id = trim($row[0] ?? '');
+        $name = trim($row[1] ?? '');
 
-        if (
-          !($this->parser->registrarIANAId && $id === $this->parser->registrarIANAId) &&
-          !($registrar && strtolower($name) === $registrar)
-        ) {
+        if ((!$rawId || $id !== $rawId) && (!$rawName || strtolower($name) !== $rawName)) {
           continue;
         }
 
@@ -319,42 +294,21 @@ class Lookup
         $this->parser->registrarIANAId = $id;
 
         if (!$this->parser->registrarURL) {
-          $this->parser->registrarURL = trim($row[2] ?? "");
+          $this->parser->registrarURL = trim($row[2] ?? '');
         }
 
         if (!$this->parser->registrarRDAPServer) {
-          $this->parser->registrarRDAPServer = trim($row[3] ?? "");
+          $this->parser->registrarRDAPServer = trim($row[3] ?? '');
         }
 
         return;
       }
 
       if ($this->parser->registrarIANAId) {
-        $this->parser->registrarIANAId = "";
+        $this->parser->registrarIANAId = '';
       }
     } finally {
       fclose($stream);
     }
-  }
-
-  public function getError(): string
-  {
-    if ($this->parser->rateLimited) {
-      $prefix = match ($this->dataSource) {
-        ["whois"] => "WHOIS lookup",
-        ["rdap"] => "RDAP lookup",
-        default => "WHOIS and RDAP lookups",
-      };
-
-      return "$prefix failed for '$this->domain': temporarily unavailable due to rate limiting.";
-    }
-
-    $error = match ($this->dataSource) {
-      ["whois"] => $this->whoisError ?: $this->whoisUnknown,
-      ["rdap"] => $this->rdapError ?: $this->rdapUnknown,
-      default => $this->error,
-    };
-
-    return $error === "" ? "" : rtrim($error, ".") . ".";
   }
 }

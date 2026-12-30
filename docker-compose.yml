@@ -4,7 +4,6 @@ services:
     image: reg233/whois-domain-lookup:latest
     environment:
       SITE_PASSWORD: ""
-      BASE: "/"
     restart: unless-stopped
     ports:
       - "10001:80"

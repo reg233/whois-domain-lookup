@@ -6,11 +6,11 @@ class ParserLV extends Parser
 {
   protected function getRegistrarRegExp(): string
   {
-    return "/\[registrar\]\n.+\nname:(.+)/i";
+    return '/\[registrar\]\n.+\nname:(.+)/i';
   }
 
   protected function getUpdatedDate(?string $subject = null): string
   {
-    return "";
+    return '';
   }
 }

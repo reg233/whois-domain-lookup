@@ -8,18 +8,18 @@ class ParserAM extends Parser
   {
     // Conflict with ac.me
     // fuck.am
-    return "/reserved name/i";
+    return '/reserved name/i';
   }
 
   protected function getStatus(?string $subject = null): array
   {
-    return $this->getStatusFromExplode(",");
+    return $this->getStatusFromExplode(',');
   }
 
   protected function getNameServersRegExp(): string
   {
     // name.am and arpinet.am has "(zone signed, x DS records)"
-    return "/dns servers(?: \(zone signed, \d ds records?\))?:(.+?)(?=\n\n)/is";
+    return '/dns servers(?: \(zone signed, \d ds records?\))?:(.+?)(?=\n\n)/is';
   }
 
   protected function getNameServers(?string $subject = null): array
@@ -29,7 +29,7 @@ class ParserAM extends Parser
 
   protected function getDNSSECSigned(?string $subject = null): ?bool
   {
-    if (preg_match("/dns servers \(zone signed, \d ds records?\)/i", $this->data)) {
+    if (preg_match('/dns servers \(zone signed, \d ds records?\)/i', $this->whoisData)) {
       return true;
     }
 

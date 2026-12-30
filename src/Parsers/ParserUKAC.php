@@ -9,22 +9,22 @@ class ParserUKAC extends Parser
 {
   protected function getBaseRegExp(string $pattern): string
   {
-    return "/(?:$pattern):\n(.+)/i";
+    return "/(?:$pattern):\\n(.+)/i";
   }
 
   protected function getRegistrarRegExp(): string
   {
-    return $this->getBaseRegExp("registered by");
+    return $this->getBaseRegExp('registered by');
   }
 
   protected function getExpirationDateRegExp(): string
   {
-    return $this->getBaseRegExp("renewal date");
+    return $this->getBaseRegExp('renewal date');
   }
 
   protected function getNameServersRegExp(): string
   {
-    return "/servers:(.+?)(?=\n\n)/is";
+    return '/servers:(.+?)(?=\n\n)/is';
   }
 
   protected function getNameServers(?string $subject = null): array

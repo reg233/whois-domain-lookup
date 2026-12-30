@@ -6,36 +6,36 @@ class ParserBE extends Parser
 {
   protected function getRegistrarRegExp(): string
   {
-    return $this->getBaseRegExp("registrar:\r\n\tname");
+    return $this->getBaseRegExp('registrar:\n\tname');
   }
 
   protected function getRegistrarURLRegExp(): string
   {
-    return $this->getBaseRegExp("website");
+    return $this->getBaseRegExp('website');
   }
 
   protected function getStatusRegExp(): string
   {
-    return "/Flags:(.+?)(?=\r\n\r\n)/s";
+    return '/Flags:(.+?)(?=\n\n)/s';
   }
 
   protected function getStatus(?string $subject = null): array
   {
-    return $this->getStatusFromExplode("\r\n");
+    return $this->getStatusFromExplode("\n");
   }
 
   protected function getNameServersRegExp(): string
   {
-    return "/nameservers:(.*?)(?=\r\n\r\n)/is";
+    return '/nameservers:(.*?)(?=\n\n)/is';
   }
 
   protected function getNameServers(?string $subject = null): array
   {
-    return $this->getNameServersFromExplode("\r\n");
+    return $this->getNameServersFromExplode("\n");
   }
 
   protected function getDNSSECSignedExtraRegExp(): string
   {
-    return "/keys:\r\n(.+)/i";
+    return '/keys:\n(.+)/i';
   }
 }

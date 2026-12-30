@@ -4,5 +4,5 @@ declare(strict_types=1);
 
 class ParserJO extends Parser
 {
-  protected string $timezone = "Asia/Amman";
+  protected string $timezone = 'Asia/Amman';
 }

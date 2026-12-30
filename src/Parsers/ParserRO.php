@@ -6,6 +6,6 @@ class ParserRO extends Parser
 {
   protected function getRegistrarURLRegExp(): string
   {
-    return $this->getBaseRegExp("referral url");
+    return $this->getBaseRegExp('referral url');
   }
 }

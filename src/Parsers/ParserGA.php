@@ -6,12 +6,12 @@ class ParserGA extends Parser
 {
   protected function getDomainRegExp(): string
   {
-    return $this->getBaseRegExp("nom de domaine");
+    return $this->getBaseRegExp('nom de domaine');
   }
 
   protected function getCreationDateRegExp(): string
   {
-    return $this->getBaseRegExp("date de création");
+    return $this->getBaseRegExp('date de création');
   }
 
   protected function getExpirationDateRegExp(): string
@@ -21,16 +21,16 @@ class ParserGA extends Parser
 
   protected function getUpdatedDateRegExp(): string
   {
-    return $this->getBaseRegExp("dernière modification");
+    return $this->getBaseRegExp('dernière modification');
   }
 
   protected function getStatusRegExp(): string
   {
-    return $this->getBaseRegExp("statut");
+    return $this->getBaseRegExp('statut');
   }
 
   protected function getNameServersRegExp(): string
   {
-    return $this->getBaseRegExp("serveur de noms");
+    return $this->getBaseRegExp('serveur de noms');
   }
 }

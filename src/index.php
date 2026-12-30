@@ -5,21 +5,23 @@ declare(strict_types=1);
 use Pdp\SyntaxError;
 use Pdp\UnableToResolveDomain;
 
-if ($_SERVER["REQUEST_METHOD"] !== "GET") {
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
   http_response_code(405);
-  header("Allow: GET");
+  header('Allow: GET');
   exit;
 }
 
-require_once __DIR__ . "/../config/config.php";
-require_once __DIR__ . "/../config/version.php";
-require_once __DIR__ . "/../vendor/autoload.php";
-require_once __DIR__ . "/utils.php";
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/utils/asset.php';
+require_once __DIR__ . '/utils/auth.php';
+require_once __DIR__ . '/utils/domain.php';
+require_once __DIR__ . '/utils/url.php';
 
 spl_autoload_register(function (string $class) {
   $filename = match (true) {
-    str_ends_with($class, "Exception") => __DIR__ . "/Exceptions/$class.php",
-    str_starts_with($class, "Parser") => __DIR__ . "/Parsers/$class.php",
+    str_ends_with($class, 'Exception') => __DIR__ . "/Exceptions/$class.php",
+    str_starts_with($class, 'Parser') => __DIR__ . "/Parsers/$class.php",
     default => __DIR__ . "/$class.php",
   };
 
@@ -28,101 +30,63 @@ spl_autoload_register(function (string $class) {
   }
 });
 
-/** @return list<'whois'|'rdap'> */
-function getDataSource(): array
-{
-  $whois = filter_var($_GET["whois"] ?? 0, FILTER_VALIDATE_BOOL);
-  $rdap = filter_var($_GET["rdap"] ?? 0, FILTER_VALIDATE_BOOL);
-
-  if (!$whois && !$rdap) {
-    $whois = $rdap = true;
-  }
-
-  $dataSource = [];
-
-  if ($whois) {
-    $dataSource[] = "whois";
-  }
-  if ($rdap) {
-    $dataSource[] = "rdap";
-  }
-
-  return $dataSource;
-}
-
-function generateServerHref(string $path, string $query, string $dataSource, string $server): string
-{
-  parse_str($query, $queryParams);
-
-  $queryParams[$dataSource] = 1;
-  $queryParams["$dataSource-server"] = $server;
-
-  return $path . "?" . http_build_query($queryParams);
-}
-
-$echoJSON = filter_var($_GET["json"] ?? 0, FILTER_VALIDATE_BOOL);
+$echoJSON = filter_var($_GET['json'] ?? 0, FILTER_VALIDATE_BOOL);
 if ($echoJSON) {
-  header("Access-Control-Allow-Origin: *");
-  header("Content-Type: application/json");
+  header('Access-Control-Allow-Origin: *');
+  header('Content-Type: application/json');
 }
 
-if (!isPasswordValid()) {
+if (!isAuthenticated()) {
   if ($echoJSON) {
-    echo json_encode(["code" => 1, "msg" => "Incorrect password.", "data" => null]);
+    echo json_encode(['code' => 1, 'msg' => 'Incorrect password.', 'data' => null]);
   } else {
-    $requestUri = $_SERVER["REQUEST_URI"];
-    if ($requestUri === BASE) {
-      header("Location: " . BASE . "login");
-    } else {
-      header("Location: " . BASE . "login?redirect=" . urlencode($requestUri));
-    }
+    header('Location: /login?redirect=' . urlencode($_SERVER['REQUEST_URI']));
   }
 
   exit;
 }
 
-$domain = cleanDomain($_GET["domain"] ?? "");
+$domain = cleanDomain($_GET['domain'] ?? '');
 $dataSource = [];
 
 $isIANA = false;
 $whoisData = null;
 $rdapData = null;
-$parser = new Parser("");
+$parser = new Parser('');
 $error = null;
 
 if ($domain) {
-  $dataSource = getDataSource();
+  $dataSource = getDataSources();
 
   try {
     $lookup = new Lookup($domain, $dataSource);
     $domain = $lookup->domain;
-    $isIANA = $lookup->extension === "iana";
+    $isIANA = $lookup->extension === 'iana';
     $whoisData = $lookup->whoisData;
     $rdapData = $lookup->rdapData;
     $parser = $lookup->parser;
-
-    $error = $lookup->getError() ?: null;
+    $error = $lookup->error;
   } catch (SyntaxError | UnableToResolveDomain) {
     $error = "'$domain' is not a valid domain.";
   } catch (Throwable $t) {
-    $error = rtrim($t->getMessage(), ".") . ".";
+    $error = rtrim($t->getMessage(), '.') . '.';
   }
 
   if ($echoJSON) {
     if ($error) {
       $value = [
-        "code" => 1,
-        "msg" => $error,
-        "data" => $parser->whoisData || $parser->rdapData || $parser->rateLimited ? $parser : null,
+        'code' => 1,
+        'msg' => $error,
+        'data' => $parser->whoisData || $parser->rdapData || $parser->rateLimited ? $parser : null,
       ];
     } else {
-      $value = ["code" => 0, "msg" => "Query successful.", "data" => $parser];
+      $value = ['code' => 0, 'msg' => 'Query successful.', 'data' => $parser];
     }
 
     $json = json_encode($value, JSON_UNESCAPED_UNICODE);
 
     if ($json === false) {
-      $value = ["code" => 1, "msg" => json_last_error_msg(), "data" => null];
+      $value = ['code' => 1, 'msg' => json_last_error_msg(), 'data' => null];
       echo json_encode($value, JSON_UNESCAPED_UNICODE);
     } else {
       echo $json;
@@ -132,46 +96,23 @@ if ($domain) {
   }
 } elseif ($echoJSON) {
   echo json_encode(
-    ["code" => 1, "msg" => "The 'domain' parameter is required.", "data" => null],
+    ['code' => 1, 'msg' => "The 'domain' parameter is required.", 'data' => null],
     JSON_UNESCAPED_UNICODE,
   );
   exit;
 }
 
 if ($domain) {
-  $domain = htmlspecialchars($domain, ENT_QUOTES, "UTF-8");
+  $domain = htmlspecialchars($domain, ENT_QUOTES, 'UTF-8');
 }
 if ($error) {
-  $error = htmlspecialchars($error, ENT_QUOTES, "UTF-8");
+  $error = htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
 }
 
-$origin = getProtocol() . $_SERVER["HTTP_HOST"];
+$parsedUrl = parseRequestUrl();
 
-$parsedUrl = parse_url($_SERVER["REQUEST_URI"]);
-
-$path = $parsedUrl["path"] ?? "";
-$query = $parsedUrl["query"] ?? "";
-
-$requestUri = $path;
-$manifestHref = "manifest";
-
-if ($query) {
-  parse_str($query, $queryParams);
-
-  $filteredParams = array_intersect_key(
-    $queryParams,
-    array_flip(["domain", "whois", "rdap", "whois-server", "rdap-server"]),
-  );
-
-  $query = http_build_query($filteredParams);
-
-  $requestUri .= "?$query";
-  $manifestHref .= "?$query";
-}
-
-$title = ($domain ? "$domain | " : "") . SITE_TITLE;
-$ogUrl = $origin . $requestUri;
-$ogImage = $origin . BASE . asset("public/images/og.png");
+$title = $domain ? "$domain | " . SITE_TITLE : SITE_TITLE;
+$ogImage = $parsedUrl['origin'] . asset('/public/images/og.png');
 ?>
 
 <!doctype html>
@@ -180,15 +121,14 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <base href="<?= BASE; ?>">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="<?= htmlspecialchars($manifestHref, ENT_QUOTES, "UTF-8"); ?>">
+  <link rel="manifest" href="<?= htmlspecialchars($parsedUrl['manifestHref'], ENT_QUOTES, 'UTF-8'); ?>">
   <title><?= $title; ?></title>
   <meta name="description" content="<?= SITE_DESCRIPTION; ?>">
-  <link rel="canonical" href="<?= htmlspecialchars($ogUrl, ENT_QUOTES, "UTF-8"); ?>">
+  <link rel="canonical" href="<?= htmlspecialchars($parsedUrl['canonicalHref'], ENT_QUOTES, 'UTF-8'); ?>">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="<?= htmlspecialchars($ogUrl, ENT_QUOTES, "UTF-8"); ?>">
+  <meta property="og:url" content="<?= htmlspecialchars($parsedUrl['canonicalHref'], ENT_QUOTES, 'UTF-8'); ?>">
   <meta property="og:title" content="<?= $title; ?>">
   <meta property="og:description" content="<?= SITE_DESCRIPTION; ?>">
   <meta property="og:image" content="<?= $ogImage; ?>">
@@ -201,112 +141,125 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
   <meta name="twitter:title" content="<?= $title; ?>">
   <meta name="twitter:description" content="<?= SITE_DESCRIPTION; ?>">
   <meta name="twitter:image" content="<?= $ogImage; ?>">
-  <link rel="shortcut icon" href="favicon.ico">
-  <link rel="icon" href="<?= asset("public/images/favicon.svg"); ?>" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="<?= asset("public/images/apple-icon-180.png"); ?>">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2064-2752.jpg"); ?>" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2048-2732.jpg"); ?>" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1668-2420.jpg"); ?>" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1668-2388.jpg"); ?>" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1668-2224.jpg"); ?>" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1536-2048.jpg"); ?>" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1640-2360.jpg"); ?>" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1620-2160.jpg"); ?>" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1488-2266.jpg"); ?>" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1320-2868.jpg"); ?>" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1206-2622.jpg"); ?>" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1260-2736.jpg"); ?>" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1290-2796.jpg"); ?>" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1179-2556.jpg"); ?>" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1170-2532.jpg"); ?>" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1284-2778.jpg"); ?>" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1080-2340.jpg"); ?>" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1242-2688.jpg"); ?>" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1125-2436.jpg"); ?>" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-828-1792.jpg"); ?>" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1242-2208.jpg"); ?>" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-750-1334.jpg"); ?>" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-640-1136.jpg"); ?>" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2752-2064.jpg"); ?>" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2732-2048.jpg"); ?>" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2420-1668.jpg"); ?>" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2388-1668.jpg"); ?>" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2224-1668.jpg"); ?>" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2048-1536.jpg"); ?>" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2360-1640.jpg"); ?>" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2160-1620.jpg"); ?>" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2266-1488.jpg"); ?>" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2868-1320.jpg"); ?>" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2622-1206.jpg"); ?>" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2736-1260.jpg"); ?>" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2796-1290.jpg"); ?>" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2556-1179.jpg"); ?>" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2532-1170.jpg"); ?>" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2778-1284.jpg"); ?>" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2340-1080.jpg"); ?>" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2688-1242.jpg"); ?>" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2436-1125.jpg"); ?>" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1792-828.jpg"); ?>" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-2208-1242.jpg"); ?>" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1334-750.jpg"); ?>" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-1136-640.jpg"); ?>" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2064-2752.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2048-2732.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1668-2420.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1668-2388.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1668-2224.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1536-2048.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1640-2360.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1620-2160.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1488-2266.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1320-2868.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1206-2622.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1260-2736.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1290-2796.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1179-2556.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1170-2532.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1284-2778.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1080-2340.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1242-2688.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1125-2436.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-828-1792.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1242-2208.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-750-1334.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-640-1136.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2752-2064.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2732-2048.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2420-1668.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2388-1668.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2224-1668.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2048-1536.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2360-1640.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2160-1620.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2266-1488.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2868-1320.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2622-1206.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2736-1260.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2796-1290.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2556-1179.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2532-1170.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2778-1284.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2340-1080.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2688-1242.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2436-1125.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1792-828.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-2208-1242.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1334-750.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="apple-touch-startup-image" href="<?= asset("public/images/apple-splash-dark-1136-640.jpg"); ?>" media="(prefers-color-scheme: dark) and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
-  <link rel="stylesheet" href="<?= asset("public/css/global.css"); ?>">
-  <link rel="stylesheet" href="<?= asset("public/css/tippy.css"); ?>">
-  <link rel="stylesheet" href="<?= asset("public/css/index.css"); ?>">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="icon" href="<?= asset('/public/images/favicon.svg'); ?>" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="<?= asset('/public/images/apple-icon-180.png'); ?>">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2064-2752.jpg'); ?>" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2048-2732.jpg'); ?>" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1668-2420.jpg'); ?>" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1668-2388.jpg'); ?>" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1668-2224.jpg'); ?>" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1536-2048.jpg'); ?>" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1640-2360.jpg'); ?>" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1620-2160.jpg'); ?>" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1488-2266.jpg'); ?>" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1320-2868.jpg'); ?>" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1206-2622.jpg'); ?>" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1260-2736.jpg'); ?>" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1290-2796.jpg'); ?>" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1179-2556.jpg'); ?>" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1170-2532.jpg'); ?>" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1284-2778.jpg'); ?>" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1080-2340.jpg'); ?>" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1242-2688.jpg'); ?>" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1125-2436.jpg'); ?>" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-828-1792.jpg'); ?>" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1242-2208.jpg'); ?>" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-750-1334.jpg'); ?>" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-640-1136.jpg'); ?>" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2752-2064.jpg'); ?>" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2732-2048.jpg'); ?>" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2420-1668.jpg'); ?>" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2388-1668.jpg'); ?>" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2224-1668.jpg'); ?>" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2048-1536.jpg'); ?>" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2360-1640.jpg'); ?>" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2160-1620.jpg'); ?>" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2266-1488.jpg'); ?>" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2868-1320.jpg'); ?>" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2622-1206.jpg'); ?>" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2736-1260.jpg'); ?>" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2796-1290.jpg'); ?>" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2556-1179.jpg'); ?>" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2532-1170.jpg'); ?>" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2778-1284.jpg'); ?>" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2340-1080.jpg'); ?>" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2688-1242.jpg'); ?>" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2436-1125.jpg'); ?>" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1792-828.jpg'); ?>" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-2208-1242.jpg'); ?>" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1334-750.jpg'); ?>" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-1136-640.jpg'); ?>" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2064-2752.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2048-2732.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1668-2420.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1668-2388.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1668-2224.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1536-2048.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1640-2360.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1620-2160.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1488-2266.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1320-2868.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1206-2622.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1260-2736.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1290-2796.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1179-2556.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1170-2532.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1284-2778.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1080-2340.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1242-2688.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1125-2436.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-828-1792.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1242-2208.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-750-1334.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-640-1136.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2752-2064.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2732-2048.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2420-1668.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2388-1668.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2224-1668.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2048-1536.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2360-1640.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2160-1620.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2266-1488.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2868-1320.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2622-1206.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2736-1260.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2796-1290.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2556-1179.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2532-1170.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2778-1284.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2340-1080.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2688-1242.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2436-1125.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1792-828.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-2208-1242.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1334-750.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="apple-touch-startup-image" href="<?= asset('/public/images/apple-splash-dark-1136-640.jpg'); ?>" media="(prefers-color-scheme: dark) and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+  <link rel="stylesheet" href="<?= asset('/public/css/global.css'); ?>">
+  <link rel="stylesheet" href="<?= asset('/public/css/tippy.css'); ?>">
+  <link rel="stylesheet" href="<?= asset('/public/css/index.css'); ?>">
   <?php if ($rdapData): ?>
-    <link rel="stylesheet" href="<?= asset("public/css/json-viewer.css"); ?>">
+    <link rel="stylesheet" href="<?= asset('/public/css/json-viewer.css'); ?>">
   <?php endif; ?>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@72,600,50,1&family=JetBrains+Mono&display=swap">
+  <script src="<?= asset('/public/js/theme.js'); ?>"></script>
+  <script src="<?= asset('/public/js/popper.min.js'); ?>" defer></script>
+  <script src="<?= asset('/public/js/tippy.min.js'); ?>" defer></script>
+  <script src="<?= asset('/public/js/theme-switcher.js'); ?>" defer></script>
+  <script src="<?= asset('/public/js/index.js'); ?>" defer></script>
+  <?php if ($whoisData || $rdapData): ?>
+    <script src="<?= asset('/public/js/linkify.min.js'); ?>" defer></script>
+    <script src="<?= asset('/public/js/linkify-html.min.js'); ?>" defer></script>
+    <?php if ($rdapData): ?>
+      <script src="<?= asset('/public/js/json-viewer.js'); ?>" defer></script>
+    <?php endif; ?>
+    <script src="<?= asset('/public/js/index-result.js'); ?>" defer></script>
+    <script src="<?= asset('/public/js/dns-records.js'); ?>" defer></script>
+  <?php endif; ?>
   <?= CUSTOM_HEAD; ?>
-  <script src="<?= asset("public/js/theme.js"); ?>"></script>
 </head>
 
 <body>
@@ -345,14 +298,14 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
       </div>
       <h1>
         <?php if ($domain): ?>
-          <a href="<?= BASE; ?>"><?= SITE_TITLE; ?></a>
+          <a href="/"><?= SITE_TITLE; ?></a>
         <?php else: ?>
           <?= SITE_TITLE; ?>
         <?php endif; ?>
       </h1>
       <form action="" id="form" method="get">
         <div class="input-box">
-          <input autocapitalize="off" autocomplete="domain" autocorrect="off" <?= $domain ? "" : "autofocus"; ?> class="input" id="domain" inputmode="url" name="domain" placeholder="Enter a domain" required spellcheck="false" type="text" value="<?= $domain; ?>">
+          <input autocapitalize="off" autocomplete="domain" autocorrect="off" <?= $domain ? '' : 'autofocus'; ?> class="input" id="domain" inputmode="url" name="domain" placeholder="Enter a domain" required spellcheck="false" type="text" value="<?= $domain; ?>">
           <button class="input-clear" id="domain-clear" type="button" aria-label="Clear">
             <svg width="1em" height="1em" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
               <path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" />
@@ -360,20 +313,20 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
           </button>
         </div>
         <div class="toggles">
-          <button class="toggle" id="toggle-whois" type="button" aria-active="<?= in_array("whois", $dataSource, true) ? "true" : "false"; ?>">
-            <div class="toggle-indicator">
+          <button class="toggle" id="toggle-whois" type="button" aria-pressed="<?= in_array('whois', $dataSource, true) ? 'true' : 'false'; ?>">
+            <span class="toggle-indicator">
               <svg width="1em" height="1em" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
                 <path d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z" />
               </svg>
-            </div>
+            </span>
             <span>WHOIS</span>
           </button>
-          <button class="toggle" id="toggle-rdap" type="button" aria-active="<?= in_array("rdap", $dataSource, true) ? "true" : "false"; ?>">
-            <div class="toggle-indicator">
+          <button class="toggle" id="toggle-rdap" type="button" aria-pressed="<?= in_array('rdap', $dataSource, true) ? 'true' : 'false'; ?>">
+            <span class="toggle-indicator">
               <svg width="1em" height="1em" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
                 <path d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z" />
               </svg>
-            </div>
+            </span>
             <span>RDAP</span>
           </button>
         </div>
@@ -381,8 +334,8 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
           <span class="primary-button-label">Search</span>
           <span class="loader primary-button-loader" aria-hidden="true"></span>
         </button>
-        <input id="input-whois" name="whois" type="hidden" value="<?= in_array("whois", $dataSource, true) ? "1" : "0"; ?>">
-        <input id="input-rdap" name="rdap" type="hidden" value="<?= in_array("rdap", $dataSource, true) ? "1" : "0"; ?>">
+        <input id="input-whois" name="whois" type="hidden" value="<?= in_array('whois', $dataSource, true) ? '1' : '0'; ?>">
+        <input id="input-rdap" name="rdap" type="hidden" value="<?= in_array('rdap', $dataSource, true) ? '1' : '0'; ?>">
       </form>
     </header>
     <?php if ($domain): ?>
@@ -416,7 +369,7 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
               </svg>
             </span>
             <span>
-              <a href="<?= ($isIANA ? "https://en.wikipedia.org/wiki/." : "http://") . $domain; ?>" rel="nofollow noopener noreferrer" target="_blank"><?= $domain; ?></a><?= $parser->domain ? "" : " ❓"; ?> is registered.
+              <a href="<?= ($isIANA ? 'https://en.wikipedia.org/wiki/.' : 'http://') . $domain; ?>" rel="nofollow noopener noreferrer" target="_blank"><?= $domain; ?></a><?= $parser->domain ? '' : ' ❓'; ?> is registered.
             </span>
             <?php if (
               ($parser->createdAgoSeconds && $parser->createdAgoSeconds < 7 * 24 * 60 * 60) ||
@@ -482,12 +435,12 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
                   <div class="card-item-value break-all">
                     <?php if ($isIANA): ?>
                       <?= $parser->registryWHOISServer; ?>
-                    <?php elseif (preg_match("#^https?://#i", $parser->registryWHOISServer)): ?>
+                    <?php elseif (preg_match('#^https?://#i', $parser->registryWHOISServer)): ?>
                       <a href="<?= $parser->registryWHOISServer; ?>" rel="nofollow noopener noreferrer" target="_blank">
                         <?= $parser->registryWHOISServer; ?>
                       </a>
                     <?php else: ?>
-                      <a href="<?= generateServerHref($path, $query, "whois", $parser->registryWHOISServer); ?>">
+                      <a href="<?= generateServerHref('whois', $parser->registryWHOISServer); ?>">
                         <?= $parser->registryWHOISServer; ?>
                       </a>
                     <?php endif; ?>
@@ -503,7 +456,7 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
                         <?= $parser->registryRDAPServer; ?>
                       </a>
                     <?php else: ?>
-                      <a href="<?= generateServerHref($path, $query, "rdap", $parser->registryRDAPServer); ?>">
+                      <a href="<?= generateServerHref('rdap', $parser->registryRDAPServer); ?>">
                         <?= $parser->registryRDAPServer; ?>
                       </a>
                     <?php endif; ?>
@@ -545,12 +498,12 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
                 <div class="card-item">
                   <div class="card-item-label">WHOIS Server</div>
                   <div class="card-item-value break-all">
-                    <?php if (preg_match("#^https?://#i", $parser->registrarWHOISServer)): ?>
+                    <?php if (preg_match('#^https?://#i', $parser->registrarWHOISServer)): ?>
                       <a href="<?= $parser->registrarWHOISServer; ?>" rel="nofollow noopener noreferrer" target="_blank">
                         <?= $parser->registrarWHOISServer; ?>
                       </a>
                     <?php else: ?>
-                      <a href="<?= generateServerHref($path, $query, "whois", $parser->registrarWHOISServer); ?>">
+                      <a href="<?= generateServerHref('whois', $parser->registrarWHOISServer); ?>">
                         <?= $parser->registrarWHOISServer; ?>
                       </a>
                     <?php endif; ?>
@@ -561,7 +514,7 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
                 <div class="card-item">
                   <div class="card-item-label">RDAP Server</div>
                   <div class="card-item-value break-all">
-                    <a href="<?= generateServerHref($path, $query, "rdap", $parser->registrarRDAPServer); ?>">
+                    <a href="<?= generateServerHref('rdap', $parser->registrarRDAPServer); ?>">
                       <?= $parser->registrarRDAPServer; ?>
                     </a>
                   </div>
@@ -662,12 +615,12 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
                   <div class="card-item-label">Status</div>
                   <div class="card-item-value card-item-values">
                     <?php foreach ($parser->status as $status): ?>
-                      <?php if ($status["url"]): ?>
-                        <a class="chip chip-link" href="<?= $status["url"]; ?>" rel="nofollow noopener noreferrer" target="_blank">
-                          <?= $status["text"]; ?>
+                      <?php if ($status['url']): ?>
+                        <a class="chip chip-link" href="<?= $status['url']; ?>" rel="nofollow noopener noreferrer" target="_blank">
+                          <?= $status['text']; ?>
                         </a>
                       <?php else: ?>
-                        <span class="chip"><?= $status["text"]; ?></span>
+                        <span class="chip"><?= $status['text']; ?></span>
                       <?php endif; ?>
                     <?php endforeach; ?>
                   </div>
@@ -716,9 +669,9 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
                   <button class="raw-data-tab" id="raw-data-tab-rdap">RDAP</button>
                 </div>
               <?php else: ?>
-                <div class="raw-data-title"><?= $whoisData ? "WHOIS" : "RDAP"; ?></div>
+                <div class="raw-data-title"><?= $whoisData ? 'WHOIS' : 'RDAP'; ?></div>
               <?php endif; ?>
-              <div class="raw-data-buttons<?= $whoisData ? " raw-data-buttons-only-copy" : ""; ?>" id="raw-data-buttons">
+              <div class="raw-data-buttons<?= $whoisData ? ' raw-data-buttons-only-copy' : ''; ?>" id="raw-data-buttons">
                 <button class="expand-all-button" id="expand-all-button" data-tippy-content="Expand all">
                   <svg width="1em" height="1em" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
                     <path d="m480-198 152-152q11-11 25.5-11t25.5 11q11 11 11 25.5T683-299L531-147q-21 21-51 21t-51-21L277-299q-11-11-10.5-25.5T278-350q11-11 25.5-11t25.5 11l151 152Zm0-564L328-610q-11 11-25.5 11T277-610q-11-11-11-25.5t11-25.5l152-152q21-21 51-21t51 21l152 152q11 11 11 25t-11 25q-11 11-25.5 11T632-611L480-762Z" />
@@ -740,23 +693,23 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
               </div>
             </div>
             <?php if ($whoisData): ?>
-              <pre class="raw-data-whois" id="raw-data-whois"><code><?= htmlspecialchars($whoisData, ENT_QUOTES, "UTF-8"); ?></code></pre>
+              <pre class="raw-data-whois" id="raw-data-whois"><code><?= htmlspecialchars($whoisData, ENT_QUOTES, 'UTF-8'); ?></code></pre>
             <?php endif; ?>
             <?php if ($rdapData): ?>
-              <pre class="raw-data-rdap" id="raw-data-rdap"><code><?= htmlspecialchars($rdapData, ENT_QUOTES, "UTF-8"); ?></code></pre>
+              <pre class="raw-data-rdap" id="raw-data-rdap"><code><?= htmlspecialchars($rdapData, ENT_QUOTES, 'UTF-8'); ?></code></pre>
             <?php endif; ?>
           </section>
         <?php endif; ?>
       </main>
     <?php endif; ?>
-    <?php require_once __DIR__ . "/footer.php"; ?>
+    <?php require_once __DIR__ . '/footer.php'; ?>
   </div>
   <button class="back-to-top" id="back-to-top" aria-label="Back to top">
     <svg width="1em" height="1em" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">
       <path d="M200-760q-17 0-28.5-11.5T160-800q0-17 11.5-28.5T200-840h560q17 0 28.5 11.5T800-800q0 17-11.5 28.5T760-760H200Zm280 640q-17 0-28.5-11.5T440-160v-368l-76 76q-11 11-28 11t-28-11q-11-11-11-28t11-28l144-144q6-6 13-8.5t15-2.5q8 0 15 2.5t13 8.5l144 144q11 11 11 28t-11 28q-11 11-28 11t-28-11l-76-76v368q0 17-11.5 28.5T480-120Z" />
     </svg>
   </button>
-  <dialog id="dns-records-dialog" aria-labelledby="dns-records-dialog-title">
+  <dialog id="dns-records-dialog" data-domain="<?= $domain; ?>" aria-labelledby="dns-records-dialog-title">
     <div class="dialog-head">
       <h2 class="dialog-title" id="dns-records-dialog-title">DNS Records</h2>
       <button class="dialog-close" aria-label="Close">
@@ -786,18 +739,6 @@ $ogImage = $origin . BASE . asset("public/images/og.png");
       </div>
     </div>
   </dialog>
-  <script src="<?= asset("public/js/popper.min.js"); ?>" defer></script>
-  <script src="<?= asset("public/js/tippy.min.js"); ?>" defer></script>
-  <script src="<?= asset("public/js/theme-switcher.js"); ?>" defer></script>
-  <script src="<?= asset("public/js/index.js"); ?>" defer></script>
-  <?php if ($whoisData || $rdapData): ?>
-    <?php if ($rdapData): ?>
-      <script src="<?= asset("public/js/json-viewer.js"); ?>" defer></script>
-    <?php endif; ?>
-    <script src="<?= asset("public/js/linkify.min.js"); ?>" defer></script>
-    <script src="<?= asset("public/js/linkify-html.min.js"); ?>" defer></script>
-    <script src="<?= asset("public/js/index-result.js"); ?>" defer></script>
-  <?php endif; ?>
   <?= CUSTOM_SCRIPT; ?>
 </body>
 

@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . "/utils.php";
+require_once __DIR__ . '/utils/tls.php';
 
 class WHOISWeb
 {
@@ -17,36 +17,36 @@ class WHOISWeb
 
   /** @var array<string, list<string>> */
   private static array $extensionToFunctionSuffix = [
-    "ao" => ["ao"],
-    "az" => ["az"],
-    "ba" => ["ba"],
-    "bb" => ["bb"],
-    "bo" => ["bo"],
-    "bt" => ["bt"],
-    "cu" => ["cu"],
-    "cy" => ["cy"],
-    "dj" => ["dj"],
-    "dz1" => ["الجزائر"],
-    "gm" => ["gm"],
-    "gq" => ["gq"],
-    "gr" => ["gr", "ελ"],
-    "gt" => ["gt"],
-    "gw" => ["gw"],
-    "hm" => ["hm"],
-    "hu" => ["hu"],
-    "jo1" => ["الاردن"],
-    "lk" => ["lk"],
-    "mt" => ["mt"],
-    "ni" => ["ni"],
-    "np" => ["np"],
-    "nr" => ["nr"],
-    "pa" => ["pa"],
-    "ph" => ["ph"],
-    "py" => ["py"],
-    "sv" => ["sv"],
-    "tj" => ["tj"],
-    "tt" => ["tt"],
-    "vn" => ["vn"],
+    'ao' => ['ao'],
+    'az' => ['az'],
+    'ba' => ['ba'],
+    'bb' => ['bb'],
+    'bo' => ['bo'],
+    'bt' => ['bt'],
+    'cu' => ['cu'],
+    'cy' => ['cy'],
+    'dj' => ['dj'],
+    'dz1' => ['xn--lgbbat1ad8j'],
+    'gm' => ['gm'],
+    'gq' => ['gq'],
+    'gr' => ['gr', 'xn--qxam'],
+    'gt' => ['gt'],
+    'gw' => ['gw'],
+    'hm' => ['hm'],
+    'hu' => ['hu'],
+    'jo1' => ['xn--mgbayh7gpa'],
+    'lk' => ['lk'],
+    'mt' => ['mt'],
+    'ni' => ['ni'],
+    'np' => ['np'],
+    'nr' => ['nr'],
+    'pa' => ['pa'],
+    'ph' => ['ph'],
+    'py' => ['py'],
+    'sv' => ['sv'],
+    'tj' => ['tj'],
+    'tt' => ['tt'],
+    'vn' => ['vn'],
   ];
 
   public static function isSupported(string $extension): bool
@@ -65,8 +65,8 @@ class WHOISWeb
     $this->domain = $domain;
     $this->extension = $extension;
 
-    $parts = explode(".", $domain, 2);
-    $this->domainParts = [$parts[0], $parts[1] ?? ""];
+    $parts = explode('.', $domain, 2);
+    $this->domainParts = [$parts[0], $parts[1] ?? ''];
 
     libxml_use_internal_errors(true);
   }
@@ -75,7 +75,7 @@ class WHOISWeb
   {
     foreach (self::$extensionToFunctionSuffix as $functionSuffix => $extensions) {
       if (in_array(strtolower($this->extension), $extensions, true)) {
-        $functionName = "get" . strtoupper($functionSuffix);
+        $functionName = 'get' . strtoupper($functionSuffix);
 
         if (!method_exists($this, $functionName)) {
           throw new RuntimeException("Method $functionName does not exist.");
@@ -85,13 +85,13 @@ class WHOISWeb
       }
     }
 
-    return "";
+    return '';
   }
 
   /** @param array<int, mixed> $options */
   private function request(string $url, array $options = []): string
   {
-    return $this->requestWithInfo($url, $options)["body"];
+    return $this->requestWithInfo($url, $options)['body'];
   }
 
   /**
@@ -106,12 +106,11 @@ class WHOISWeb
     $defaultOptions = [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_FOLLOWLOCATION => true,
-      CURLOPT_CONNECTTIMEOUT => 10,
       CURLOPT_TIMEOUT => 10,
       CURLOPT_USERAGENT => USER_AGENT,
     ];
 
-    curl_setopt_array($ch, array_replace($defaultOptions, $options, getServerCurlOptions($url)));
+    curl_setopt_array($ch, array_replace($defaultOptions, $options, getTlsCurlOptions($url)));
 
     $response = curl_exec($ch);
     if (is_bool($response)) {
@@ -124,7 +123,7 @@ class WHOISWeb
       throw new RuntimeException("WHOISWeb lookup failed for '$this->domain': HTTP $code.");
     }
 
-    $headers = "";
+    $headers = '';
     $body = $response;
 
     if ($options[CURLOPT_HEADER] ?? false) {
@@ -133,36 +132,36 @@ class WHOISWeb
       $body = substr($response, $headerSize);
     }
     if ($options[CURLOPT_NOBODY] ?? false) {
-      $body = "";
+      $body = '';
     }
 
     return [
-      "code" => $code,
-      "headers" => $headers,
-      "body" => $body,
+      'code' => $code,
+      'headers' => $headers,
+      'body' => $body,
     ];
   }
 
   private function getCookiesFromHeaders(string $headers): string
   {
-    preg_match_all("/^Set-Cookie: *([^\r\n ;]+)/im", $headers, $matches);
+    preg_match_all('/^Set-Cookie: *([^\r\n ;]+)/im', $headers, $matches);
 
-    return implode("; ", $matches[1]);
+    return implode('; ', $matches[1]);
   }
 
   private function getAO(): string
   {
-    return "Please visit https://www.dns.ao/ao/whois/";
+    return 'Please visit https://www.dns.ao/ao/whois/';
   }
 
   private function getAZ(): string
   {
-    return "Please visit https://whois.az";
+    return 'Please visit https://whois.az';
   }
 
   private function getBA(): string
   {
-    return "Please visit https://nic.ba/?culture=en";
+    return 'Please visit https://nic.ba/?culture=en';
   }
 
   private function getBB(): string
@@ -171,18 +170,18 @@ class WHOISWeb
 
     $html = $this->request($url);
 
-    $html = str_replace(["<<<", ">>>"], ["&lt;&lt;&lt;", "&gt;&gt;&gt;"], $html);
+    $html = str_replace(['<<<', '>>>'], ['&lt;&lt;&lt;', '&gt;&gt;&gt;'], $html);
 
     $document = new DOMDocument();
     $document->loadHTML('<?xml encoding="UTF-8"?>' . $html);
 
-    $whois = "";
+    $whois = '';
 
-    $table = $document->getElementsByTagName("table")->item(0);
+    $table = $document->getElementsByTagName('table')->item(0);
     if ($table) {
       $next = $table->nextSibling;
       while ($next) {
-        if ($next->nodeName === "p") {
+        if ($next->nodeName === 'p') {
           break;
         }
 
@@ -200,18 +199,18 @@ class WHOISWeb
 
   private function getBO(): string
   {
-    $url = "https://nic.bo/whois.php";
+    $url = 'https://nic.bo/whois.php';
 
     $data = [
-      "dominio" => $this->domainParts[0],
-      "subdominio" => ".{$this->domainParts[1]}",
-      "enviar" => "",
+      'dominio' => $this->domainParts[0],
+      'subdominio' => ".{$this->domainParts[1]}",
+      'enviar' => '',
     ];
 
     $options = [
       CURLOPT_POST => true,
       CURLOPT_POSTFIELDS => http_build_query($data),
-      CURLOPT_COOKIE => "app_language=en",
+      CURLOPT_COOKIE => 'app_language=en',
     ];
 
     $html = $this->request($url, $options);
@@ -229,27 +228,27 @@ class WHOISWeb
     preg_match('/window\.self\.location="(.+)"/i', $html, $matches);
 
     if (empty($matches[1])) {
-      return "";
+      return '';
     }
 
     $url = "https://nic.bo/$matches[1]";
 
-    $options = [CURLOPT_COOKIE => "app_language=en"];
+    $options = [CURLOPT_COOKIE => 'app_language=en'];
 
     $html = $this->request($url, $options);
 
-    $document->loadHTML(str_replace(" :&nbsp;&nbsp;", "", $html));
+    $document->loadHTML(str_replace(' :&nbsp;&nbsp;', '', $html));
 
-    $whois = "";
+    $whois = '';
 
-    $h4 = $document->getElementById("whois")?->getElementsByTagName("h4")->item(0);
+    $h4 = $document->getElementById('whois')?->getElementsByTagName('h4')->item(0);
     if ($h4) {
       $whois .= trim($h4->textContent) . "\n";
     }
 
-    $trs = $document->getElementsByTagName("tr");
+    $trs = $document->getElementsByTagName('tr');
     foreach ($trs as $tr) {
-      $tds = $tr->getElementsByTagName("td");
+      $tds = $tr->getElementsByTagName('td');
       if ($tds->length === 1) {
         $whois .= "\n" . strtoupper(trim($tds->item(0)->textContent)) . "\n";
       } elseif ($tds->length === 2) {
@@ -266,20 +265,20 @@ class WHOISWeb
   private function getBT(): string
   {
     $params = [
-      "query" => $this->domainParts[0],
-      "ext" => "." . $this->domainParts[1],
+      'query' => $this->domainParts[0],
+      'ext' => '.' . $this->domainParts[1],
     ];
 
-    $url = "https://www.nic.bt/search?" . http_build_query($params);
+    $url = 'https://www.nic.bt/search?' . http_build_query($params);
 
     $html = $this->request($url);
 
     $document = new DOMDocument();
     $document->loadHTML($html);
 
-    $whois = "";
+    $whois = '';
 
-    $table = $document->getElementsByTagName("table")->item(0);
+    $table = $document->getElementsByTagName('table')->item(0);
     if ($table) {
       $whois .= trim($table->textContent);
     } else {
@@ -291,11 +290,11 @@ class WHOISWeb
           $text = trim($child->textContent);
 
           switch ($child->nodeName) {
-            case "h5":
-              $whois .= str_replace(" :", "", $text) . "\n";
+            case 'h5':
+              $whois .= str_replace(' :', '', $text) . "\n";
               break;
-            case "p":
-              $whois .= str_replace(" :", ":", $text) . "\n";
+            case 'p':
+              $whois .= str_replace(' :', ':', $text) . "\n";
               break;
           }
         }
@@ -309,11 +308,11 @@ class WHOISWeb
 
   private function getCU(): string
   {
-    $url = "https://www.nic.cu/dom_search.php";
+    $url = 'https://www.nic.cu/dom_search.php';
 
     $options = [
       CURLOPT_POST => true,
-      CURLOPT_POSTFIELDS => ["domsrch" => $this->domain],
+      CURLOPT_POSTFIELDS => ['domsrch' => $this->domain],
     ];
 
     $html = $this->request($url, $options);
@@ -328,15 +327,15 @@ class WHOISWeb
       return trim($message->textContent);
     }
 
-    $whois = "";
+    $whois = '';
 
     foreach ($xPath->query('//table[@id="whitetbl"]') as $table) {
-      foreach ($xPath->query("./tr", $table) as $tr) {
-        $tds = $xPath->query("./td", $tr);
+      foreach ($xPath->query('./tr', $table) as $tr) {
+        $tds = $xPath->query('./td', $tr);
         if ($tds->length === 3) {
-          $childTable = $xPath->query("./table", $tds->item(1))->item(0);
+          $childTable = $xPath->query('./table', $tds->item(1))->item(0);
           if ($childTable) {
-            $childTds = $xPath->query(".//td", $childTable);
+            $childTds = $xPath->query('.//td', $childTable);
             if ($childTds->length === 2) {
               $key = trim($childTds->item(0)->textContent);
               $value = trim($childTds->item(1)->textContent);
@@ -357,43 +356,43 @@ class WHOISWeb
 
   private function getCY(): string
   {
-    return "Please visit https://registry.nic.cy/cy-ui/home";
+    return 'Please visit https://registry.nic.cy/cy-ui/home';
   }
 
   private function getDJ(): string
   {
-    return "Please visit https://dot.dj";
+    return 'Please visit https://dot.dj';
   }
 
   private function getDZ1(): string
   {
-    $url = "https://api.nic.dz/v1/arabic/domains/$this->domain";
+    $url = 'https://api.nic.dz/v1/arabic/domains/' . toUnicode($this->domain);
 
     $jsonText = $this->request($url);
 
     $json = json_decode($jsonText, true);
 
-    if (isset($json["title"])) {
-      return $json["title"];
+    if (isset($json['title'])) {
+      return $json['title'];
     }
 
-    $whois = "Domain Name: " . ($json["domainName"] ?? "") . "\n";
-    $whois .= "Registrar: " . ($json["registrar"] ?? "") . "\n";
-    $whois .= "Creation Date: " . ($json["creationDate"] ?? "") . "\n";
-    $whois .= "Registrant Organization: " . ($json["orgName"] ?? "") . "\n";
-    $whois .= "Registrant Address: " . ($json["addressOrg"] ?? "") . "\n";
-    $whois .= "Admin Name: " . ($json["contactAdm"] ?? "") . "\n";
-    $whois .= "Admin Organization: " . ($json["orgNameAdm"] ?? "") . "\n";
-    $whois .= "Admin Address: " . ($json["addressAdm"] ?? "") . "\n";
-    $whois .= "Admin Phone: " . ($json["phoneAdm"] ?? "") . "\n";
-    $whois .= "Admin Fax: " . ($json["faxAdm"] ?? "") . "\n";
-    $whois .= "Admin Email: " . ($json["emailAdm"] ?? "") . "\n";
-    $whois .= "Tech Name: " . ($json["contactTech"] ?? "") . "\n";
-    $whois .= "Tech Organization: " . ($json["orgNameTech"] ?? "") . "\n";
-    $whois .= "Tech Address: " . ($json["addressTech"] ?? "") . "\n";
-    $whois .= "Tech Phone: " . ($json["phoneTech"] ?? "") . "\n";
-    $whois .= "Tech Fax: " . ($json["faxTech"] ?? "") . "\n";
-    $whois .= "Tech Email: " . ($json["emailTech"] ?? "") . "\n";
+    $whois = 'Domain Name: ' . ($json['domainName'] ?? '') . "\n";
+    $whois .= 'Registrar: ' . ($json['registrar'] ?? '') . "\n";
+    $whois .= 'Creation Date: ' . ($json['creationDate'] ?? '') . "\n";
+    $whois .= 'Registrant Organization: ' . ($json['orgName'] ?? '') . "\n";
+    $whois .= 'Registrant Address: ' . ($json['addressOrg'] ?? '') . "\n";
+    $whois .= 'Admin Name: ' . ($json['contactAdm'] ?? '') . "\n";
+    $whois .= 'Admin Organization: ' . ($json['orgNameAdm'] ?? '') . "\n";
+    $whois .= 'Admin Address: ' . ($json['addressAdm'] ?? '') . "\n";
+    $whois .= 'Admin Phone: ' . ($json['phoneAdm'] ?? '') . "\n";
+    $whois .= 'Admin Fax: ' . ($json['faxAdm'] ?? '') . "\n";
+    $whois .= 'Admin Email: ' . ($json['emailAdm'] ?? '') . "\n";
+    $whois .= 'Tech Name: ' . ($json['contactTech'] ?? '') . "\n";
+    $whois .= 'Tech Organization: ' . ($json['orgNameTech'] ?? '') . "\n";
+    $whois .= 'Tech Address: ' . ($json['addressTech'] ?? '') . "\n";
+    $whois .= 'Tech Phone: ' . ($json['phoneTech'] ?? '') . "\n";
+    $whois .= 'Tech Fax: ' . ($json['faxTech'] ?? '') . "\n";
+    $whois .= 'Tech Email: ' . ($json['emailTech'] ?? '') . "\n";
 
     return $whois;
   }
@@ -406,58 +405,58 @@ class WHOISWeb
 
     $json = json_decode($jsonText, true);
 
-    return match ($json["status"] ?? "") {
-      "registered" => implode("\n", [
-        "Domain Name: " . ($json["domain"]["fqdn"] ?? ""),
-        "Registrar: " . ($json["domain"]["registrar_name"] ?? ""),
-        "Creation Date: " . ($json["domain"]["created_raw"] ?? ""),
-        "Registrant Name: " . ($json["domain"]["owner_org"] ?? ""),
-        "Name Server: " . ($json["domain"]["ns1"] ?? ""),
-        "Name Server: " . ($json["domain"]["ns2"] ?? ""),
-        "Name Server: " . ($json["domain"]["ns3"] ?? ""),
-        "Name Server: " . ($json["domain"]["ns4"] ?? ""),
-        "",
+    return match ($json['status'] ?? '') {
+      'registered' => implode("\n", [
+        'Domain Name: ' . ($json['domain']['fqdn'] ?? ''),
+        'Registrar: ' . ($json['domain']['registrar_name'] ?? ''),
+        'Creation Date: ' . ($json['domain']['created_raw'] ?? ''),
+        'Registrant Name: ' . ($json['domain']['owner_org'] ?? ''),
+        'Name Server: ' . ($json['domain']['ns1'] ?? ''),
+        'Name Server: ' . ($json['domain']['ns2'] ?? ''),
+        'Name Server: ' . ($json['domain']['ns3'] ?? ''),
+        'Name Server: ' . ($json['domain']['ns4'] ?? ''),
+        '',
       ]),
-      "available" => "Domain not found.\n\nAvailable in the registry. Registration is subject to registry policy.\n",
-      "reserved" => "This name is reserved by the registry.\n\nReserved — registry review required.\n",
-      "blocked" => "This name is reserved by the registry.\n\nBlocked — registration restricted.\n",
-      "numbers" => "This name is reserved by the registry.\n\nNumeric-only domain — registry review required.\n",
-      "illegal" => "Invalid domain name.\n",
-      "unicode" => "Unicode domain input is not supported.\n",
+      'available' => "Domain not found.\n\nAvailable in the registry. Registration is subject to registry policy.\n",
+      'reserved' => "This name is reserved by the registry.\n\nReserved — registry review required.\n",
+      'blocked' => "This name is reserved by the registry.\n\nBlocked — registration restricted.\n",
+      'numbers' => "This name is reserved by the registry.\n\nNumeric-only domain — registry review required.\n",
+      'illegal' => "Invalid domain name.\n",
+      'unicode' => "Unicode domain input is not supported.\n",
       default => "Status unavailable.\n",
     };
   }
 
   private function getGQ(): string
   {
-    return "Please visit http://www.dominio.gq/en/whois.html";
+    return 'Please visit http://www.dominio.gq/en/whois.html';
   }
 
   private function getGR(): string
   {
-    $url = "https://grweb.ics.forth.gr/public/whois?lang=en";
+    $url = 'https://grweb.ics.forth.gr/public/whois?lang=en';
 
     $options = [CURLOPT_HEADER => true];
 
-    ["headers" => $headers, "body" => $html] = $this->requestWithInfo($url, $options);
+    ['headers' => $headers, 'body' => $html] = $this->requestWithInfo($url, $options);
 
     $document = new DOMDocument();
     $document->loadHTML($html);
 
     $xPath = new DOMXPath($document);
 
-    $csrf = $xPath->query("//input[@name='_csrf']")->item(0)?->attributes->getNamedItem("value")?->value;
+    $csrf = $xPath->query('//input[@name="_csrf"]')->item(0)?->attributes->getNamedItem('value')?->value;
 
     if (!$csrf) {
-      return "";
+      return '';
     }
 
-    $url = "https://grweb.ics.forth.gr/public/whois/query";
+    $url = 'https://grweb.ics.forth.gr/public/whois/query';
 
     $data = [
-      "_csrf" => $csrf,
-      "domain" => $this->domain,
-      "Submit" => "",
+      '_csrf' => $csrf,
+      'domain' => $this->domain,
+      'Submit' => '',
     ];
 
     $options = [
@@ -477,7 +476,7 @@ class WHOISWeb
       return trim($invalid->textContent);
     }
 
-    $whois = "";
+    $whois = '';
 
     $alert = $xPath->query('//div[@role="alert"]')->item(0);
     if ($alert) {
@@ -498,7 +497,7 @@ class WHOISWeb
 
       $rows = $xPath->query('.//li/div[@class="row"]', $card);
       foreach ($rows as $row) {
-        $children = $xPath->query("./div", $row);
+        $children = $xPath->query('./div', $row);
         if ($children->length === 2) {
           $key = trim($children->item(0)->textContent, " :\n");
 
@@ -524,9 +523,9 @@ class WHOISWeb
 
       $accordionBody = $xPath->query('.//div[contains(@class, "accordion-body")]', $card)->item(0);
       if ($accordionBody) {
-        $ths = $xPath->query("./div/text()", $accordionBody);
+        $ths = $xPath->query('./div/text()', $accordionBody);
         foreach ($ths as $th) {
-          $whois .= trim($th->textContent) . "  ";
+          $whois .= trim($th->textContent) . '  ';
         }
 
         $whois .= "\n";
@@ -535,7 +534,7 @@ class WHOISWeb
         foreach ($lis as $li) {
           $spans = $xPath->query('.//span[not(@class)]', $li);
           foreach ($spans as $span) {
-            $whois .= trim($span->textContent) . "  ";
+            $whois .= trim($span->textContent) . '  ';
           }
 
           $whois .= "\n";
@@ -555,64 +554,64 @@ class WHOISWeb
     $html = $this->request($url);
 
     $document = new DOMDocument();
-    $document->loadHTML(str_replace("&nbsp;", " ", $html));
+    $document->loadHTML(str_replace('&nbsp;', ' ', $html));
 
     $xPath = new DOMXPath($document);
 
     $message = $xPath->query('//div[@class="caja caja-message"]')->item(0);
     if ($message) {
-      return trim(preg_replace("/ {2,}/", "", $message->textContent));
+      return trim(preg_replace('/ {2,}/', '', $message->textContent));
     }
 
-    $whois = "";
+    $whois = '';
 
     $whoisNodeList = $xPath->query('//div[@class="caja caja-whois"]');
     if ($whoisNodeList->length === 2) {
       foreach ($whoisNodeList->item(0)->childNodes as $child) {
-        if ($child->nodeName === "div") {
-          $class = $child->attributes->getNamedItem("class")?->value;
-          if ($class === "alert alert-success") {
-            $h3 = $xPath->query(".//h3", $child)->item(0);
+        if ($child->nodeName === 'div') {
+          $class = $child->attributes->getNamedItem('class')?->value;
+          if ($class === 'alert alert-success') {
+            $h3 = $xPath->query('.//h3', $child)->item(0);
             if ($h3) {
               $domainName = $h3->childNodes->item(0);
               if ($domainName) {
-                $whois .= "Domain Name: " . trim($domainName->textContent, " \n.") . "\n";
+                $whois .= 'Domain Name: ' . trim($domainName->textContent, " \n.") . "\n";
               }
 
               $domainStatus = $h3->childNodes->item(1);
               if ($domainStatus) {
-                $whois .= "Domain Status: " . trim($domainStatus->textContent) . "\n";
+                $whois .= 'Domain Status: ' . trim($domainStatus->textContent) . "\n";
               }
             }
-          } elseif ($class === "alert alert-info") {
+          } elseif ($class === 'alert alert-info') {
             $whois .= "\n" . trim($child->textContent) . ":\n";
-          } elseif ($class === "form-stack") {
-            $expiration = $xPath->query(".//strong", $child)->item(0);
+          } elseif ($class === 'form-stack') {
+            $expiration = $xPath->query('.//strong', $child)->item(0);
             if ($expiration) {
-              $whois .= trim(preg_replace(["/\n/", "/ +/"], ["", " "], $expiration->textContent)) . "\n";
+              $whois .= trim(preg_replace(['/\n/', '/ +/'], ['', ' '], $expiration->textContent)) . "\n";
             } else {
               foreach ($xPath->query('.//div[@class="form-field"]', $child) as $field) {
-                $whois .= "  " . trim(preg_replace(["/\n/", "/ +/"], ["", " "], $field->textContent)) . "\n";
+                $whois .= '  ' . trim(preg_replace(['/\n/', '/ +/'], ['', ' '], $field->textContent)) . "\n";
               }
             }
-          } elseif ($class === "form-field") {
-            foreach ($xPath->query(".//li", $child) as $nameServer) {
-              $whois .= "  " . trim(preg_replace(["/\n/", "/ +/"], ["", " "], $nameServer->textContent), " \n.") . "\n";
+          } elseif ($class === 'form-field') {
+            foreach ($xPath->query('.//li', $child) as $nameServer) {
+              $whois .= '  ' . trim(preg_replace(['/\n/', '/ +/'], ['', ' '], $nameServer->textContent), " \n.") . "\n";
             }
           }
         }
       }
 
       foreach ($whoisNodeList->item(1)->childNodes as $child) {
-        if ($child->nodeName === "div") {
-          $h4 = $xPath->query(".//h4", $child)->item(0);
+        if ($child->nodeName === 'div') {
+          $h4 = $xPath->query('.//h4', $child)->item(0);
           if ($h4) {
             $whois .= "\n" . trim($h4->textContent) . ":\n";
           }
 
           $fields = $xPath->query('.//div[@class="form-field"]', $child);
           foreach ($fields as $field) {
-            $whois .= "  " . trim(preg_replace(["/\n/", "/ +/"], ["", " "], $field->textContent)) . "\n";
+            $whois .= '  ' . trim(preg_replace(['/\n/', '/ +/'], ['', ' '], $field->textContent)) . "\n";
           }
         }
       }
@@ -625,23 +624,23 @@ class WHOISWeb
   {
     $url = "https://registar.nic.gw/en/whois/$this->domain/";
 
-    ["code" => $code, "body" => $html] = $this->requestWithInfo($url);
+    ['code' => $code, 'body' => $html] = $this->requestWithInfo($url);
 
     if ($code === 404) {
-      return "Domain not found";
+      return 'Domain not found';
     }
 
     $document = new DOMDocument();
     $document->loadHTML($html);
 
-    $whois = "";
+    $whois = '';
 
-    $domainName = $document->getElementsByTagName("h2")->item(0);
+    $domainName = $document->getElementsByTagName('h2')->item(0);
     if ($domainName) {
-      $whois .= "Domain Name: " . $domainName->textContent . "\n";
+      $whois .= 'Domain Name: ' . $domainName->textContent . "\n";
     }
 
-    $fieldsets = $document->getElementsByTagName("fieldset");
+    $fieldsets = $document->getElementsByTagName('fieldset');
     for ($i = 0; $i < $fieldsets->length; $i++) {
       $fieldset = $fieldsets->item($i);
       for ($j = 1; $j < $fieldset->childNodes->length; $j++) {
@@ -650,15 +649,15 @@ class WHOISWeb
         $prevTextContent = trim($fieldset->childNodes->item($j - 1)->textContent);
         $textContent = trim($fieldset->childNodes->item($j)->textContent);
 
-        if ($nodeName === "span") {
+        if ($nodeName === 'span') {
           $whois .= "\n$textContent\n\n";
         } elseif (
-          $nodeName === "#text" &&
-          $prevNodeName === "label" &&
-          $prevTextContent !== "E-mail:"
+          $nodeName === '#text' &&
+          $prevNodeName === 'label' &&
+          $prevTextContent !== 'E-mail:'
         ) {
           $whois .= "$prevTextContent $textContent\n";
-        } elseif ($nodeName === "a") {
+        } elseif ($nodeName === 'a') {
           $whois .= "E-mail: $textContent\n";
         }
       }
@@ -669,17 +668,17 @@ class WHOISWeb
 
   private function getHM(): string
   {
-    $url = "https://www.registry.hm";
+    $url = 'https://www.registry.hm';
 
     $options = [CURLOPT_HEADER => true, CURLOPT_NOBODY => true];
 
-    ["headers" => $headers] = $this->requestWithInfo($url, $options);
+    ['headers' => $headers] = $this->requestWithInfo($url, $options);
 
-    $url = "https://www.registry.hm/HR_whois2.php";
+    $url = 'https://www.registry.hm/HR_whois2.php';
 
     $data = [
-      "domain_name" => $this->domain,
-      "submit" => "Check WHOIS record",
+      'domain_name' => $this->domain,
+      'submit' => 'Check WHOIS record',
     ];
 
     $options = [
@@ -693,20 +692,20 @@ class WHOISWeb
     $document = new DOMDocument();
     $document->loadHTML($html);
 
-    $whois = "";
+    $whois = '';
 
-    $pre = $document->getElementsByTagName("pre")->item(0);
+    $pre = $document->getElementsByTagName('pre')->item(0);
     if ($pre) {
       foreach ($pre->childNodes as $child) {
-        if ($child->nodeName === "a") {
-          $class = $child->attributes->getNamedItem("class")?->value;
-          $cfEmail = $child->attributes->getNamedItem("data-cfemail")?->value;
-          if ($class === "__cf_email__" && $cfEmail) {
+        if ($child->nodeName === 'a') {
+          $class = $child->attributes->getNamedItem('class')?->value;
+          $cfEmail = $child->attributes->getNamedItem('data-cfemail')?->value;
+          if ($class === '__cf_email__' && $cfEmail) {
             $whois .= $this->decodeCFEmail($cfEmail);
           } else {
             $whois .= $child->textContent;
           }
-        } elseif ($child->nodeName === "br") {
+        } elseif ($child->nodeName === 'br') {
           $whois .= "\n";
         } else {
           $whois .= $child->textContent;
@@ -719,7 +718,7 @@ class WHOISWeb
 
   private function decodeCFEmail(string $cfEmail): string
   {
-    $result = "";
+    $result = '';
 
     $key = hexdec(substr($cfEmail, 0, 2));
 
@@ -748,11 +747,11 @@ class WHOISWeb
       return trim($error->textContent);
     }
 
-    $whois = "";
+    $whois = '';
 
-    $trs = $document->getElementsByTagName("tr");
+    $trs = $document->getElementsByTagName('tr');
     foreach ($trs as $tr) {
-      $tds = $tr->getElementsByTagName("td");
+      $tds = $tr->getElementsByTagName('td');
       if ($tds->length === 2) {
         $key = trim($tds->item(0)->textContent);
         $value = trim($tds->item(1)->textContent);
@@ -766,14 +765,14 @@ class WHOISWeb
 
   private function getJO1(): string
   {
-    $url = "https://dns.jo/FirstPageen.aspx";
+    $url = 'https://dns.jo/FirstPageen.aspx';
 
     $options = [CURLOPT_HEADER => true];
 
-    ["code" => $code, "headers" => $headers, "body" => $html] = $this->requestWithInfo($url, $options);
+    ['code' => $code, 'headers' => $headers, 'body' => $html] = $this->requestWithInfo($url, $options);
 
     if ($code !== 200) {
-      return "";
+      return '';
     }
 
     $cookies = $this->getCookiesFromHeaders($headers);
@@ -783,26 +782,26 @@ class WHOISWeb
 
     $xPath = new DOMXPath($document);
 
-    $expression = "//select[@id='ddl']/option[normalize-space(text())='." . $this->domainParts[1] . "']";
-    $ddl = $xPath->query($expression)->item(0)?->attributes->getNamedItem("value")?->value;
+    $expression = '//select[@id="ddl"]/option[normalize-space(text())=".' . $this->domainParts[1] . '"]';
+    $ddl = $xPath->query($expression)->item(0)?->attributes->getNamedItem('value')?->value;
 
-    $viewState = $document->getElementById("__VIEWSTATE")?->attributes->getNamedItem("value")?->value;
-    $viewStateGenerator = $document->getElementById("__VIEWSTATEGENERATOR")?->attributes->getNamedItem("value")?->value;
-    $viewStateEncrypted = $document->getElementById("__VIEWSTATEENCRYPTED")?->attributes->getNamedItem("value")?->value;
-    $eventValidation = $document->getElementById("__EVENTVALIDATION")?->attributes->getNamedItem("value")?->value;
+    $viewState = $document->getElementById('__VIEWSTATE')?->attributes->getNamedItem('value')?->value;
+    $viewStateGenerator = $document->getElementById('__VIEWSTATEGENERATOR')?->attributes->getNamedItem('value')?->value;
+    $viewStateEncrypted = $document->getElementById('__VIEWSTATEENCRYPTED')?->attributes->getNamedItem('value')?->value;
+    $eventValidation = $document->getElementById('__EVENTVALIDATION')?->attributes->getNamedItem('value')?->value;
 
     $data = [
-      "ctl00" => "ResultsUpdatePanel|b1",
-      "TextBox1" => $this->domainParts[0],
-      "ddl" => $ddl,
-      "b1" => "WhoIs",
-      "__ASYNCPOST" => "true",
-      "__EVENTTARGET" => "",
-      "__EVENTARGUMENT" => "",
-      "__VIEWSTATE" => $viewState,
-      "__VIEWSTATEGENERATOR" => $viewStateGenerator,
-      "__VIEWSTATEENCRYPTED" => $viewStateEncrypted,
-      "__EVENTVALIDATION" => $eventValidation,
+      'ctl00' => 'ResultsUpdatePanel|b1',
+      'TextBox1' => $this->domainParts[0],
+      'ddl' => $ddl,
+      'b1' => 'WhoIs',
+      '__ASYNCPOST' => 'true',
+      '__EVENTTARGET' => '',
+      '__EVENTARGUMENT' => '',
+      '__VIEWSTATE' => $viewState,
+      '__VIEWSTATEGENERATOR' => $viewStateGenerator,
+      '__VIEWSTATEENCRYPTED' => $viewStateEncrypted,
+      '__EVENTVALIDATION' => $eventValidation,
     ];
 
     $options = [
@@ -811,31 +810,31 @@ class WHOISWeb
       CURLOPT_COOKIE => $cookies,
     ];
 
-    ["code" => $code, "body" => $html] = $this->requestWithInfo($url, $options);
+    ['code' => $code, 'body' => $html] = $this->requestWithInfo($url, $options);
 
     if ($code !== 200) {
-      return "";
+      return '';
     }
 
     $document->loadHTML($html);
 
-    $result = trim($document->getElementById("Result")?->textContent ?? "");
+    $result = trim($document->getElementById('Result')?->textContent ?? '');
     if ($result) {
       return $result;
     }
 
     $data = [
-      "ctl00" => "ResultsUpdatePanel|WhoIs\$ctl02\$link",
-      "TextBox1" => $this->domainParts[0],
-      "ddl" => $ddl,
-      "__ASYNCPOST" => "true",
-      "__EVENTTARGET" => "WhoIs\$ctl02\$link",
+      'ctl00' => 'ResultsUpdatePanel|WhoIs$ctl02$link',
+      'TextBox1' => $this->domainParts[0],
+      'ddl' => $ddl,
+      '__ASYNCPOST' => 'true',
+      '__EVENTTARGET' => 'WhoIs$ctl02$link',
     ];
 
-    preg_match_all("/\|hiddenField\|([^|]+)\|([^|]*)\|/", $html, $matches, PREG_SET_ORDER);
+    preg_match_all('/\|hiddenField\|([^|]+)\|([^|]*)\|/', $html, $matches, PREG_SET_ORDER);
 
     foreach ($matches as $match) {
-      if ($match[1] !== "__EVENTTARGET") {
+      if ($match[1] !== '__EVENTTARGET') {
         $data[$match[1]] = $match[2];
       }
     }
@@ -846,13 +845,13 @@ class WHOISWeb
       CURLOPT_COOKIE => $cookies,
     ];
 
-    ["code" => $code] = $this->requestWithInfo($url, $options);
+    ['code' => $code] = $this->requestWithInfo($url, $options);
 
     if ($code !== 200) {
-      return "";
+      return '';
     }
 
-    $url = "https://dns.jo/WhoisDetails.aspx";
+    $url = 'https://dns.jo/WhoisDetails.aspx';
 
     $options = [CURLOPT_COOKIE => $cookies];
 
@@ -862,13 +861,13 @@ class WHOISWeb
 
     $xPath = new DOMXPath($document);
 
-    $spans = $xPath->query("//span[starts-with(@id, 'ContentPlaceHolder1_')]");
+    $spans = $xPath->query('//span[starts-with(@id, "ContentPlaceHolder1_")]');
 
-    $whois = "";
+    $whois = '';
 
     for ($i = 0; $i < $spans->length; $i += 2) {
       $key = trim($spans->item($i)->textContent);
-      $value = trim($spans->item($i + 1)?->textContent ?? "");
+      $value = trim($spans->item($i + 1)?->textContent ?? '');
 
       if ($key) {
         $whois .= "$key: $value\n";
@@ -886,27 +885,27 @@ class WHOISWeb
 
     $json = json_decode($jsonText, true);
 
-    $whois = "";
+    $whois = '';
 
-    $availability = $json["result"]["domainAvailability"] ?? null;
+    $availability = $json['result']['domainAvailability'] ?? null;
 
     if ($availability) {
-      $message = $availability["message"] ?? "";
-      if ($message === "Domain name you searched is restricted") {
-        $message = "Domain name is restricted";
+      $message = $availability['message'] ?? '';
+      if ($message === 'Domain name you searched is restricted') {
+        $message = 'Domain name is restricted';
       }
 
-      $whois .= "Message: " . $message . "\n";
-      $whois .= "Domain Name: " . ($availability["domainName"] ?? "") . "\n";
+      $whois .= 'Message: ' . $message . "\n";
+      $whois .= 'Domain Name: ' . ($availability['domainName'] ?? '') . "\n";
 
-      $domainInfo = $availability["domainInfo"] ?? null;
+      $domainInfo = $availability['domainInfo'] ?? null;
       if ($domainInfo) {
-        $expireDate = $domainInfo["expireDate"] ?? "";
-        $expireDate = DateTime::createFromFormat("l, jS F, Y", $expireDate);
-        $expireDate = $expireDate ? $expireDate->format("Y-m-d") : "";
-        $whois .= "Registry Expiry Date: " . $expireDate . "\n";
+        $expireDate = $domainInfo['expireDate'] ?? '';
+        $expireDate = DateTime::createFromFormat('l, jS F, Y', $expireDate);
+        $expireDate = $expireDate ? $expireDate->format('Y-m-d') : '';
+        $whois .= 'Registry Expiry Date: ' . $expireDate . "\n";
 
-        $whois .= "Registrant Name: " . ($domainInfo["registeredTo"] ?? "") . "\n";
+        $whois .= 'Registrant Name: ' . ($domainInfo['registeredTo'] ?? '') . "\n";
       }
     }
 
@@ -915,37 +914,37 @@ class WHOISWeb
 
   private function getMT(): string
   {
-    return "Please visit https://www.nic.org.mt/dotmt/whois/";
+    return 'Please visit https://www.nic.org.mt/dotmt/whois/';
   }
 
   private function getNI(): string
   {
     $url = "https://apiecommercenic.uni.edu.ni/api/v1/dominios/whois?dominio=$this->domain";
 
-    ["code" => $code, "body" => $jsonText] = $this->requestWithInfo($url);
+    ['code' => $code, 'body' => $jsonText] = $this->requestWithInfo($url);
 
     if ($code === 404) {
-      return "Domain not found";
+      return 'Domain not found';
     }
 
     $json = json_decode($jsonText, true);
 
-    $whois = "Domain Name: " . $this->domain . "\n";
-    if (isset($json["datos"])) {
-      $data = $json["datos"];
+    $whois = 'Domain Name: ' . $this->domain . "\n";
+    if (isset($json['datos'])) {
+      $data = $json['datos'];
 
-      $whois .= "Registry Expiry Date: " . ($data["fechaExpiracion"] ?? "") . "\n";
-      $whois .= "Registrant Name: " . ($data["cliente"] ?? "") . "\n";
-      $whois .= "Registrant Address: " . ($data["direccion"] ?? "") . "\n";
+      $whois .= 'Registry Expiry Date: ' . ($data['fechaExpiracion'] ?? '') . "\n";
+      $whois .= 'Registrant Name: ' . ($data['cliente'] ?? '') . "\n";
+      $whois .= 'Registrant Address: ' . ($data['direccion'] ?? '') . "\n";
     }
-    if (isset($json["contactos"])) {
-      $contacts = $json["contactos"];
+    if (isset($json['contactos'])) {
+      $contacts = $json['contactos'];
 
-      $whois .= "Contact Type: " . ($contacts["tipoContacto"] ?? "") . "\n";
-      $whois .= "Contact Name: " . ($contacts["nombre"] ?? "") . "\n";
-      $whois .= "Contact Email: " . implode(",", array_column($contacts["correoElectronico"] ?? [], "value")) . "\n";
-      $whois .= "Contact Phone: " . ($contacts["telefono"] ?? "") . "\n";
-      $whois .= "Contact Cellphone: " . ($contacts["celular"] ?? "") . "\n";
+      $whois .= 'Contact Type: ' . ($contacts['tipoContacto'] ?? '') . "\n";
+      $whois .= 'Contact Name: ' . ($contacts['nombre'] ?? '') . "\n";
+      $whois .= 'Contact Email: ' . implode(',', array_column($contacts['correoElectronico'] ?? [], 'value')) . "\n";
+      $whois .= 'Contact Phone: ' . ($contacts['telefono'] ?? '') . "\n";
+      $whois .= 'Contact Cellphone: ' . ($contacts['celular'] ?? '') . "\n";
     }
 
     return $whois;
@@ -953,35 +952,35 @@ class WHOISWeb
 
   private function getNP(): string
   {
-    $url = "https://register.com.np/whois-lookup";
+    $url = 'https://register.com.np/whois-lookup';
 
     $options = [CURLOPT_HEADER => true];
 
-    ["headers" => $headers, "body" => $html] = $this->requestWithInfo($url, $options);
+    ['headers' => $headers, 'body' => $html] = $this->requestWithInfo($url, $options);
 
     $document = new DOMDocument();
     $document->loadHTML($html);
 
-    $token = "";
+    $token = '';
 
-    $inputs = $document->getElementsByTagName("input");
+    $inputs = $document->getElementsByTagName('input');
     foreach ($inputs as $input) {
-      if ($input->attributes->getNamedItem("name")?->value === "_token") {
-        $token = $input->attributes->getNamedItem("value")?->value;
+      if ($input->attributes->getNamedItem('name')?->value === '_token') {
+        $token = $input->attributes->getNamedItem('value')?->value;
         break;
       }
     }
 
     if (!$token) {
-      return "";
+      return '';
     }
 
-    $url = "https://register.com.np/checkdomain_whois";
+    $url = 'https://register.com.np/checkdomain_whois';
 
     $data = [
-      "_token" => $token,
-      "domainName" => $this->domainParts[0],
-      "domainExtension" => "." . $this->domainParts[1],
+      '_token' => $token,
+      'domainName' => $this->domainParts[0],
+      'domainExtension' => '.' . $this->domainParts[1],
     ];
 
     $options = [
@@ -1001,20 +1000,20 @@ class WHOISWeb
       return trim($error->textContent);
     }
 
-    $whois = "";
+    $whois = '';
 
-    $trs = $document->getElementsByTagName("tr");
+    $trs = $document->getElementsByTagName('tr');
     foreach ($trs as $tr) {
-      $tds = $tr->getElementsByTagName("td");
+      $tds = $tr->getElementsByTagName('td');
       if ($tds->length === 2) {
         $key = trim($tds->item(0)->textContent);
         $value = trim($tds->item(1)->textContent);
 
         $whois .= "$key $value\n";
       } else {
-        $ths = $tr->getElementsByTagName("th");
-        if ($ths->item(1) && trim($ths->item(1)->textContent) === "Status" && $tds->item(1)) {
-          return "Status: " . trim($tds->item(1)->textContent);
+        $ths = $tr->getElementsByTagName('th');
+        if ($ths->item(1) && trim($ths->item(1)->textContent) === 'Status' && $tds->item(1)) {
+          return 'Status: ' . trim($tds->item(1)->textContent);
         }
       }
     }
@@ -1025,39 +1024,39 @@ class WHOISWeb
   private function getNR(): string
   {
     $params = [
-      "subdomain" => $this->domainParts[0],
-      "tld" => $this->domainParts[1],
-      "whois" => "Submit",
+      'subdomain' => $this->domainParts[0],
+      'tld' => $this->domainParts[1],
+      'whois' => 'Submit',
     ];
 
-    $url = "https://nrweb.cenpac.net.nr/dns/whois.html?" . http_build_query($params);
+    $url = 'https://nrweb.cenpac.net.nr/dns/whois.html?' . http_build_query($params);
 
     $html = $this->request($url);
 
     $document = new DOMDocument();
     $document->loadHTML($html);
 
-    $form = $document->getElementsByTagName("form")->item(0);
+    $form = $document->getElementsByTagName('form')->item(0);
     if (!$form) {
-      return "";
+      return '';
     }
 
-    $whois = "";
+    $whois = '';
 
     $next = $form->nextSibling;
 
     while ($next) {
       switch ($next->nodeName) {
-        case "a":
-        case "#text":
+        case 'a':
+        case '#text':
           $whois .= ltrim($next->textContent);
           break;
-        case "table":
+        case 'table':
           foreach ($next->childNodes as $tr) {
             if ($tr->childNodes->length === 1) {
               $td = $tr->childNodes->item(0);
 
-              if ($td->childNodes->item(0)?->nodeName === "table") {
+              if ($td->childNodes->item(0)?->nodeName === 'table') {
                 $whois .= "\n";
 
                 foreach ($td->childNodes->item(0)->childNodes as $subTr) {
@@ -1068,7 +1067,7 @@ class WHOISWeb
                     $whois .= "$key $value\n";
                   } elseif ($subTr->childNodes->length) {
                     $text = $subTr->childNodes->item(0)->textContent;
-                    if ($text === html_entity_decode("&nbsp;")) {
+                    if ($text === html_entity_decode('&nbsp;')) {
                       $whois .= "\n";
                     } else {
                       $whois .= "$text\n";
@@ -1077,7 +1076,7 @@ class WHOISWeb
                 }
               } else {
                 $text = $td->textContent;
-                if ($text === html_entity_decode("&nbsp;")) {
+                if ($text === html_entity_decode('&nbsp;')) {
                   $whois .= "\n";
                 } else {
                   $whois .= "$text\n";
@@ -1096,55 +1095,55 @@ class WHOISWeb
       $next = $next->nextSibling;
     }
 
-    return str_replace(" (modify)", "", $whois);
+    return str_replace(' (modify)', '', $whois);
   }
 
   private function getPA(): string
   {
     $url = "https://nic.pa:8080/whois/$this->domain";
 
-    $options = [CURLOPT_HTTPHEADER => ["Accept-Language: en-US"]];
+    $options = [CURLOPT_HTTPHEADER => ['Accept-Language: en-US']];
 
     $jsonText = $this->request($url, $options);
 
     $json = json_decode($jsonText, true);
 
-    if (($json["status"] ?? null) !== 200) {
-      return $json["mensaje"] ?? "Domain not found";
+    if (($json['status'] ?? null) !== 200) {
+      return $json['mensaje'] ?? 'Domain not found';
     }
 
-    $whois = "";
+    $whois = '';
 
-    if (isset($json["payload"])) {
-      $payload = $json["payload"];
+    if (isset($json['payload'])) {
+      $payload = $json['payload'];
 
-      $whois .= "Domain Name: " . ($payload["Dominio"] ?? "") . "\n";
-      $whois .= "Updated Date: " . ($payload["fecha_actualizacion"] ?? "") . "\n";
-      $whois .= "Creation Date: " . ($payload["fecha_creacion"] ?? "") . "\n";
-      $whois .= "Registry Expiry Date: " . ($payload["fecha_expiracion"] ?? "") . "\n";
-      $whois .= "Domain Status: " . ($payload["Estatus"] ?? "") . "\n";
+      $whois .= 'Domain Name: ' . ($payload['Dominio'] ?? '') . "\n";
+      $whois .= 'Updated Date: ' . ($payload['fecha_actualizacion'] ?? '') . "\n";
+      $whois .= 'Creation Date: ' . ($payload['fecha_creacion'] ?? '') . "\n";
+      $whois .= 'Registry Expiry Date: ' . ($payload['fecha_expiracion'] ?? '') . "\n";
+      $whois .= 'Domain Status: ' . ($payload['Estatus'] ?? '') . "\n";
 
-      foreach ($payload["NS"] ?? [] as $nameServer) {
+      foreach ($payload['NS'] ?? [] as $nameServer) {
         $whois .= "Name Server: $nameServer\n";
       }
 
-      if (isset($payload["titular"]["contacto"])) {
-        $contact = $payload["titular"]["contacto"];
+      if (isset($payload['titular']['contacto'])) {
+        $contact = $payload['titular']['contacto'];
 
         $name = implode(
-          " ",
-          array_filter([$contact["nombre"] ?? "", $contact["apellido"] ?? ""]),
+          ' ',
+          array_filter([$contact['nombre'] ?? '', $contact['apellido'] ?? '']),
         );
         $address = implode(
-          ", ",
-          array_filter([$contact["direccion1"] ?? "", $contact["direccion2"] ?? ""]),
+          ', ',
+          array_filter([$contact['direccion1'] ?? '', $contact['direccion2'] ?? '']),
         );
 
         $whois .= "Registrant Name: $name\n";
         $whois .= "Registrant Address: $address\n";
-        $whois .= "Registrant City: " . ($contact["ciudad"] ?? "") . "\n";
-        $whois .= "Registrant State/Province: " . ($contact["estado"] ?? "") . "\n";
-        $whois .= "Registrant Country: " . ($contact["ubicacion"] ?? "") . "\n";
+        $whois .= 'Registrant City: ' . ($contact['ciudad'] ?? '') . "\n";
+        $whois .= 'Registrant State/Province: ' . ($contact['estado'] ?? '') . "\n";
+        $whois .= 'Registrant Country: ' . ($contact['ubicacion'] ?? '') . "\n";
       }
     }
 
@@ -1153,21 +1152,21 @@ class WHOISWeb
 
   private function getPH(): string
   {
-    return "Please visit https://whois.dot.ph";
+    return 'Please visit https://whois.dot.ph';
   }
 
   private function getPY(): string
   {
-    return "Please visit https://www.nic.py/consultdompy.php";
+    return 'Please visit https://www.nic.py/consultdompy.php';
   }
 
   private function getSV(): string
   {
-    $url = "https://svnet.sv/accion/procesos.php";
+    $url = 'https://svnet.sv/accion/procesos.php';
 
     $data = [
-      "key" => "Buscar",
-      "nombre" => $this->domainParts[0],
+      'key' => 'Buscar',
+      'nombre' => $this->domainParts[0],
     ];
 
     $options = [
@@ -1182,28 +1181,28 @@ class WHOISWeb
 
     $xPath = new DOMXPath($document);
 
-    $danger = $xPath->query("//div[contains(@class, 'alert-danger')]")->item(0);
+    $danger = $xPath->query('//div[contains(@class, "alert-danger")]')->item(0);
     if ($danger) {
-      return trim(str_replace("\t", " ", $danger->textContent));
+      return trim(str_replace("\t", ' ', $danger->textContent));
     }
 
-    $id = "";
+    $id = '';
 
     $button = $xPath->query("//strong[text()='$this->domain']/following-sibling::button[1]")->item(0);
     if ($button) {
-      $value = $button->attributes->getNamedItem("onclick")?->value;
-      if ($value && preg_match("/\((\d+)\)/", $value, $matches)) {
+      $value = $button->attributes->getNamedItem('onclick')?->value;
+      if ($value && preg_match('/\((\d+)\)/', $value, $matches)) {
         $id = $matches[1];
       }
     }
 
     if (!$id) {
-      return "DOMINIO NO REGISTRADO";
+      return 'DOMINIO NO REGISTRADO';
     }
 
     $data = [
-      "key" => "Whois",
-      "ID" => $id,
+      'key' => 'Whois',
+      'ID' => $id,
     ];
 
     $options = [
@@ -1213,13 +1212,13 @@ class WHOISWeb
 
     $html = $this->request($url, $options);
 
-    $document->loadHTML('<?xml encoding="UTF-8"?>' . str_replace("&nbsp;", "", $html));
+    $document->loadHTML('<?xml encoding="UTF-8"?>' . str_replace('&nbsp;', '', $html));
 
-    $whois = "";
+    $whois = '';
 
-    $trs = $document->getElementsByTagName("tr");
+    $trs = $document->getElementsByTagName('tr');
     foreach ($trs as $tr) {
-      $tds = $tr->getElementsByTagName("td");
+      $tds = $tr->getElementsByTagName('td');
       if ($tds->length === 2) {
         $key = trim($tds->item(0)->textContent);
         $value = trim($tds->item(1)->textContent);
@@ -1233,16 +1232,16 @@ class WHOISWeb
 
   private function getTJ(): string
   {
-    return "Please visit http://www.nic.tj/whoistj.html";
+    return 'Please visit https://www.nic.tj';
   }
 
   private function getTT(): string
   {
-    $url = "https://nic.tt/cgi-bin/search.pl";
+    $url = 'https://nic.tt/cgi-bin/search.pl';
 
     $data = [
-      "name" => $this->domain,
-      "Search" => "Search",
+      'name' => $this->domain,
+      'Search' => 'Search',
     ];
 
     $options = [
@@ -1257,31 +1256,31 @@ class WHOISWeb
 
     $xPath = new DOMXPath($document);
 
-    $whois = "";
+    $whois = '';
 
-    $notice = $xPath->query("//div[starts-with(@class, 'notice ')]/div/p[1]")->item(0);
+    $notice = $xPath->query('//div[starts-with(@class, "notice ")]/div/p[1]')->item(0);
     if ($notice) {
       $whois .= trim($notice->textContent) . "\n";
     }
 
-    $dl = $xPath->query("//dl[@class='rec']")->item(0);
+    $dl = $xPath->query('//dl[@class="rec"]')->item(0);
     if ($dl) {
       $whois .= "\n";
 
       foreach ($dl->childNodes as $child) {
         switch ($child->nodeName) {
-          case "dt":
-            $whois .= trim($child->textContent) . ": ";
+          case 'dt':
+            $whois .= trim($child->textContent) . ': ';
             break;
-          case "dd":
-            $ul = $xPath->query("./ul", $child)->item(0);
+          case 'dd':
+            $ul = $xPath->query('./ul', $child)->item(0);
             if ($ul) {
               $values = [];
-              foreach ($xPath->query("./li", $ul) as $li) {
+              foreach ($xPath->query('./li', $ul) as $li) {
                 $values[] = trim($li->textContent);
               }
 
-              $whois .= implode(", ", $values) . "\n";
+              $whois .= implode(', ', $values) . "\n";
             } else {
               $whois .= trim($child->textContent) . "\n";
             }
@@ -1290,7 +1289,7 @@ class WHOISWeb
       }
     }
 
-    return str_replace(" (owner can view under View → Domain Details)", "", $whois);
+    return str_replace(' (owner can view under View → Domain Details)', '', $whois);
   }
 
   /**
@@ -1302,12 +1301,12 @@ class WHOISWeb
 
     $options = [CURLOPT_HEADER => true, CURLOPT_NOBODY => true];
 
-    ["headers" => $headers] = $this->requestWithInfo($url, $options);
+    ['headers' => $headers] = $this->requestWithInfo($url, $options);
 
     $url = "https://whois.inet.vn/api/whois/domainspecify/$this->domain";
 
     $options = [
-      CURLOPT_HTTPHEADER => ["X-Requested-With: XMLHttpRequest"],
+      CURLOPT_HTTPHEADER => ['X-Requested-With: XMLHttpRequest'],
       CURLOPT_COOKIE => $this->getCookiesFromHeaders($headers),
     ];
 
@@ -1315,48 +1314,48 @@ class WHOISWeb
 
     $json = json_decode($jsonText, true);
 
-    unset($json["message"]);
+    unset($json['message']);
 
-    $code = $json["code"] ?? "";
+    $code = $json['code'] ?? '';
 
-    if ($code === "1") {
-      $url = "https://whois.inet.vn/api/domain/checkavailable";
+    if ($code === '1') {
+      $url = 'https://whois.inet.vn/api/domain/checkavailable';
 
-      $data = ["name" => $this->domain];
+      $data = ['name' => $this->domain];
 
       $options = [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => json_encode($data),
-        CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
       ];
 
       $jsonText = $this->request($url, $options);
 
       $availableJson = json_decode($jsonText, true);
 
-      $availability = $availableJson["availability"] ?? "";
+      $availability = $availableJson['availability'] ?? '';
       if ($availability) {
-        $json["availability"] = $availability;
+        $json['availability'] = $availability;
       }
 
-      $message = $availableJson["message"] ?? "";
+      $message = $availableJson['message'] ?? '';
       if ($message) {
-        $json["message"] = $message;
+        $json['message'] = $message;
       }
     }
 
-    $whois = "";
+    $whois = '';
 
-    $availability = $json["availability"] ?? "";
+    $availability = $json['availability'] ?? '';
     if ($availability) {
       switch ($availability) {
-        case "available":
+        case 'available':
           $whois .= "The domain name has not been registered\n";
           break;
-        case "notavailable":
+        case 'notavailable':
           $whois .= "The domain $this->domain cannot be registered\n";
 
-          $message = $json["message"] ?? "";
+          $message = $json['message'] ?? '';
           if ($message) {
             $whois .= "$message\n";
           }
@@ -1364,31 +1363,31 @@ class WHOISWeb
       }
     }
 
-    if ($code === "0") {
-      $whois .= "Domain Name: " . ($json["domainName"] ?? "") . "\n";
-      $whois .= "Registrar: " . ($json["registrar"] ?? "") . "\n";
+    if ($code === '0') {
+      $whois .= 'Domain Name: ' . ($json['domainName'] ?? '') . "\n";
+      $whois .= 'Registrar: ' . ($json['registrar'] ?? '') . "\n";
 
-      $rawText = $json["rawtext"] ?? "";
+      $rawText = $json['rawtext'] ?? '';
       if ($rawText) {
         $raw = json_decode($rawText, true);
 
-        $whois .= "Creation Date: " . ($raw["issuedDate"] ?? "") . "\n";
-        $whois .= "Registry Expiry Date: " . ($raw["expiredDate"] ?? "") . "\n";
+        $whois .= 'Creation Date: ' . ($raw['issuedDate'] ?? '') . "\n";
+        $whois .= 'Registry Expiry Date: ' . ($raw['expiredDate'] ?? '') . "\n";
       } else {
-        $whois .= "Creation Date: " . ($json["creationDate"] ?? "") . "\n";
-        $whois .= "Registry Expiry Date: " . ($json["expirationDate"] ?? "") . "\n";
+        $whois .= 'Creation Date: ' . ($json['creationDate'] ?? '') . "\n";
+        $whois .= 'Registry Expiry Date: ' . ($json['expirationDate'] ?? '') . "\n";
       }
 
-      foreach ($json["status"] ?? [] as $status) {
-        $whois .= "Domain Status: " . $status . "\n";
+      foreach ($json['status'] ?? [] as $status) {
+        $whois .= 'Domain Status: ' . $status . "\n";
       }
 
-      foreach ($json["nameServer"] ?? [] as $nameServer) {
-        $whois .= "Name Server: " . $nameServer . "\n";
+      foreach ($json['nameServer'] ?? [] as $nameServer) {
+        $whois .= 'Name Server: ' . $nameServer . "\n";
       }
 
-      $whois .= "Registrant Name: " . ($json["registrantName"] ?? "") . "\n";
-      $whois .= "DNSSEC: " . ($json["DNSSEC"] ?? "") . "\n";
+      $whois .= 'Registrant Name: ' . ($json['registrantName'] ?? '') . "\n";
+      $whois .= 'DNSSEC: ' . ($json['DNSSEC'] ?? '') . "\n";
     }
 
     return $whois;

@@ -6,16 +6,16 @@ class ParserGG extends Parser
 {
   protected ?string $dateFormat = 'jS F Y \a\t H:i:s.u';
 
-  protected string $timezone = "Europe/Guernsey";
+  protected string $timezone = 'Europe/Guernsey';
 
   protected function getBaseRegExp(string $pattern): string
   {
-    return "/(?:$pattern):(.+?)(?=\n\n)/is";
+    return "/(?:$pattern):(.+?)(?=\\n\\n)/is";
   }
 
   protected function getCreationDateRegExp(): string
   {
-    return "/registered on (.+)/i";
+    return '/registered on (.+)/i';
   }
 
   protected function getStatus(?string $subject = null): array
@@ -25,7 +25,7 @@ class ParserGG extends Parser
 
   protected function getNameServersRegExp(): string
   {
-    return $this->getBaseRegExp("name servers");
+    return $this->getBaseRegExp('name servers');
   }
 
   protected function getNameServers(?string $subject = null): array

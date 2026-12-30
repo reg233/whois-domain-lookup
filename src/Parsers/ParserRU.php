@@ -6,11 +6,11 @@ class ParserRU extends Parser
 {
   protected function getStatusRegExp(): string
   {
-    return $this->getBaseRegExp("state");
+    return $this->getBaseRegExp('state');
   }
 
   protected function getStatus(?string $subject = null): array
   {
-    return $this->getStatusFromExplode(",");
+    return $this->getStatusFromExplode(',');
   }
 }
